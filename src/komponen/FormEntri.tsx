@@ -36,7 +36,7 @@ export function FormEntri({ jenis, awal, dompet, pesanan }: { jenis: JenisEntri;
       {jenis === "penjualan" && (
         <>
           <label className="isian">Total harga pesanan<InputUang name="jumlah" awal={awal.jumlah} /></label>
-          <label className="isian">Jumlah bungkus <small>Boleh dikosongkan</small>
+          <label className="isian">Jumlah barang (pcs) <small>Boleh dikosongkan</small>
             <input type="text" inputMode="numeric" name="bungkus" defaultValue={awal.bungkus ?? ""} />
           </label>
           <fieldset>
@@ -48,7 +48,7 @@ export function FormEntri({ jenis, awal, dompet, pesanan }: { jenis: JenisEntri;
               ))}
             </div>
           </fieldset>
-          <label className="isian">Keterangan <small>Contoh: Basreng pedas 2 bungkus, a.n. Rina</small>
+          <label className="isian">Keterangan <small>Contoh: 2 pcs varian A, a.n. Rina</small>
             <input type="text" name="keterangan" defaultValue={awal.keterangan} maxLength={300} />
           </label>
         </>
@@ -118,7 +118,7 @@ export function FormEntri({ jenis, awal, dompet, pesanan }: { jenis: JenisEntri;
             </div>
           </fieldset>
           <label className="isian">Untuk apa
-            <small>{jenis === "belanja_bahan" ? "Contoh: Singkong 5 kg, bumbu balado" : "Contoh: Plastik klip, ongkir, iklan TikTok"}</small>
+            <small>{jenis === "belanja_bahan" ? "Contoh: Bahan baku 5 kg, kemasan" : "Contoh: Plastik klip, ongkir, iklan TikTok"}</small>
             <input type="text" name="keterangan" defaultValue={awal.keterangan} maxLength={300} />
           </label>
         </>
@@ -132,7 +132,7 @@ export function FormEntri({ jenis, awal, dompet, pesanan }: { jenis: JenisEntri;
 
       <label className="isian">Tanggal<input type="date" name="tanggal" defaultValue={awal.tanggal} required /></label>
 
-      <button className="tombol utama penuh" disabled={sedang}>{sedang ? "Menyimpan…" : `Simpan ${JENIS[jenis].label.toLowerCase()}`}</button>
+      <button className="tombol utama penuh" disabled={sedang}>{sedang ? "Menyimpan… 💭" : `Simpan ${JENIS[jenis].label.toLowerCase()} 💗`}</button>
     </form>
   );
 }

@@ -4,6 +4,7 @@ import { ringkasPerHari } from "@/lib/hitung";
 import { rupiah } from "@/lib/uang";
 import { formatTanggal } from "@/lib/tanggal";
 import type { EntriLengkap } from "@/lib/layanan";
+import { GambarMaskot } from "./Maskot";
 
 type NamaDompet = Map<number, string>;
 
@@ -40,7 +41,7 @@ function Keterangan({ e }: { e: EntriLengkap }) {
   return (
     <>
       {e.keterangan ? <div className="ket">{e.keterangan}</div> : null}
-      {e.jenis === "penjualan" && e.bungkus ? <div className="ket">{e.bungkus} bungkus</div> : null}
+      {e.jenis === "penjualan" && e.bungkus ? <div className="ket">{e.bungkus} pcs</div> : null}
       {e.jenis === "penjualan" ? (
         e.pengiriman
           ? <span className="lencana hijau">{`Dikirim · ${[e.pengiriman.kurir, e.pengiriman.resi].filter(Boolean).join(" ")}`}</span>
@@ -51,7 +52,15 @@ function Keterangan({ e }: { e: EntriLengkap }) {
 }
 
 export function DaftarJurnal({ daftar, dompet }: { daftar: EntriLengkap[]; dompet: NamaDompet }) {
-  if (!daftar.length) return <p className="redup">Belum ada catatan. Tekan tombol + Catat untuk mulai.</p>;
+  if (!daftar.length) {
+    return (
+      <div className="kartu kosong">
+        <div className="maskot-tengah"><GambarMaskot ukuran={72} /></div>
+        <p><b>Jurnalnya masih kosong nih</b></p>
+        <p className="redup">Tekan ＋ Catat buat mulai. Aku temenin kok 💗</p>
+      </div>
+    );
+  }
   return (
     <>
       {ringkasPerHari(daftar).map(({ tanggal, isi, ringkasan }) => (

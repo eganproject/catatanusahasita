@@ -7,6 +7,9 @@ import { rupiah } from "@/lib/uang";
 import { formatBulan, formatTanggal, geserBulan, hariIni, hitungRentang } from "@/lib/tanggal";
 import { JENIS, adalahJenis } from "@/lib/jenis";
 import { DaftarJurnal } from "@/komponen/DaftarJurnal";
+import { Maskot } from "@/komponen/Maskot";
+import { Perayaan } from "@/komponen/Perayaan";
+import { jamSekarang, komentarHariIni, motivasiHariIni, salamWaktu } from "@/lib/sapaan";
 
 export default async function Beranda({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
@@ -25,24 +28,29 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
   ]);
   const namaDompet = new Map(saldo.daftar.map((d) => [d.id, d.nama]));
   const tersimpan = sp.tersimpan && adalahJenis(sp.tersimpan) ? JENIS[sp.tersimpan].label : null;
+  const reaksi = sp.tersimpan && adalahJenis(sp.tersimpan) ? sp.tersimpan : sp.terhapus ? "terhapus" : null;
+  const { salam, ikon } = salamWaktu(jamSekarang());
 
   return (
     <>
+      <Perayaan jenis={reaksi} />
       <div className="atas">
-        <div>
-          <h1 style={{ marginBottom: 0 }}>Halo, {p.nama}</h1>
-          <div className="redup">{formatTanggal(hari, true)}</div>
-        </div>
-        <form action={keluar}><button className="tombol kecil">Keluar</button></form>
+        <div className="redup">{formatTanggal(hari, true)}</div>
+        <form action={keluar}><button className="tombol kecil">Keluar 👋</button></form>
       </div>
 
-      {tersimpan ? <p className="sukses" role="status" style={{ marginTop: 12 }}>✓ {tersimpan} tersimpan.</p> : null}
-      {sp.terhapus ? <p className="sukses" role="status" style={{ marginTop: 12 }}>✓ Catatan dihapus.</p> : null}
+      <section className="kartu sapaan">
+        <h1>{salam}, {p.nama} {ikon}</h1>
+        <Maskot ukuran={92} samping bergulir={motivasiHariIni(hari)} jeda={5000} />
+      </section>
 
-      <section className="kartu" style={{ marginTop: 14 }}>
+      {tersimpan ? <p className="sukses" role="status">💗 {tersimpan} tersimpan.</p> : null}
+      {sp.terhapus ? <p className="sukses" role="status">✓ Catatan dihapus.</p> : null}
+
+      <section className="kartu">
         <div className="baris">
-          <span className="redup">Total uang sekarang</span>
-          <Link href="/cocokkan" className="redup">Cocokkan saldo</Link>
+          <span className="redup"><b>💰 Total uang sekarang</b></span>
+          <Link href="/cocokkan" className="redup tautan">⚖️ Cocokkan</Link>
         </div>
         <div className="angka besar">{rupiah(saldo.total)}</div>
         <div className="grid3" style={{ marginTop: 10 }}>
@@ -56,13 +64,14 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
       </section>
 
       <section className="kartu">
-        <div className="redup">Hari ini</div>
+        <div className="redup"><b>🌷 Hari ini</b></div>
         <div className="grid3" style={{ marginTop: 6 }}>
           <div className="kotak-kecil"><div className="label">Masuk</div><div className="angka masuk">{rupiah(lapHari.ringkasan.uangMasuk)}</div></div>
           <div className="kotak-kecil"><div className="label">Keluar</div><div className="angka keluar">{rupiah(lapHari.ringkasan.uangKeluar)}</div></div>
           <div className="kotak-kecil"><div className="label">Laba kasar</div><div className="angka">{rupiah(lapHari.ringkasan.labaKasar)}</div></div>
         </div>
-        <div className="redup" style={{ marginTop: 8 }}>
+        <p style={{ margin: "10px 0 0", fontWeight: 700 }}>{komentarHariIni(lapHari.ringkasan)}</p>
+        <div className="redup" style={{ marginTop: 4 }}>
           Bulan ini: laba kasar <b>{rupiah(lapBulan.ringkasan.labaKasar)}</b> · {lapBulan.ringkasan.jumlahPesanan} pesanan
         </div>
       </section>
@@ -70,6 +79,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
       {belumKirim.length ? (
         <section className="kartu peringatan">
           <b>📦 {belumKirim.length} pesanan belum dikirim</b>
+          <div className="redup">Paketnya udah nungguin kamu nih 🥺</div>
           {belumKirim.slice(0, 5).map((ps) => (
             <div key={ps.id} className="baris" style={{ marginTop: 8 }}>
               <span>{ps.keterangan || "Pesanan"} <span className="redup">· {formatTanggal(ps.tanggal)}</span></span>
@@ -79,11 +89,11 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
         </section>
       ) : null}
 
-      <Link href="/catat" className="tombol utama penuh" style={{ minHeight: 56, fontSize: "1.1rem" }}>＋ Catat</Link>
+      <Link href="/catat" className="tombol utama penuh besar-catat">＋ Catat sesuatu 💗</Link>
 
       <div className="baris" style={{ marginTop: 22 }}>
         <Link className="tombol kecil" href={`/?bulan=${geserBulan(bulan, -1)}`} aria-label="Bulan sebelumnya">‹</Link>
-        <h2 style={{ margin: 0 }}>Jurnal {formatBulan(bulan)}</h2>
+        <h2 style={{ margin: 0, textAlign: "center" }}>📔 Jurnal {formatBulan(bulan)}</h2>
         <Link className="tombol kecil" href={`/?bulan=${geserBulan(bulan, 1)}`} aria-label="Bulan berikutnya">›</Link>
       </div>
       <DaftarJurnal daftar={jurnal} dompet={namaDompet} />

@@ -10,7 +10,7 @@ export default async function Cocokkan() {
   const { daftar } = await saldoDompet(ambilDb(), p.id);
   return (
     <>
-      <Link href="/" className="redup">‹ Beranda</Link>
+      <Link href="/" className="redup tautan">‹ Beranda</Link>
       <h1>⚖️ Cocokkan saldo</h1>
       <p className="redup">
         Hitung uang asli di tiap tempat (uang di laci, saldo rekening/e-wallet, saldo di TikTok Seller Center), lalu ketik di sini.

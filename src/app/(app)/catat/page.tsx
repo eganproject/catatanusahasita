@@ -14,7 +14,8 @@ export default async function Catat({ searchParams }: { searchParams: Promise<Re
   if (!jenis) {
     return (
       <>
-        <h1>Mau catat apa?</h1>
+        <h1>Mau catat apa hari ini? ✍️</h1>
+        <p className="redup" style={{ marginTop: -6 }}>Pilih satu, isi sedikit, beres. Gampang kok 💗</p>
         <div className="pilih-jenis">
           {JENIS_PILIHAN.map((j) => (
             <Link key={j} href={`/catat?jenis=${j}`}>
@@ -40,7 +41,7 @@ export default async function Catat({ searchParams }: { searchParams: Promise<Re
 
   return (
     <>
-      <Link href="/catat" className="redup">‹ Kembali</Link>
+      <Link href="/catat" className="redup tautan">‹ Kembali</Link>
       <h1>{JENIS[jenis].ikon} {JENIS[jenis].label}</h1>
       <div className="kartu">
         <FormEntri
