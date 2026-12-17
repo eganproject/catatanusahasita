@@ -1,26 +1,38 @@
 import { describe, expect, it } from "vitest";
-import { bacaFormEntri } from "@/lib/validasi";
+import { bacaFormEntri, bacaNamaKategori } from "@/lib/validasi";
 
 const tgl = "2026-12-17";
 
 describe("baca isian form", () => {
-  it("membaca rupiah dengan titik ribuan", () => {
-    const r = bacaFormEntri({ jenis: "penjualan", tanggal: tgl, jumlah: "Rp 45.000", bungkus: "3", dompetId: "" });
-    expect("data" in r && r.data).toMatchObject({ jumlah: 45000, bungkus: 3, dompetId: null });
+  it("membaca uang masuk dengan titik ribuan, pcs, dan kunci", () => {
+    const r = bacaFormEntri({ jenis: "masuk", tanggal: tgl, jumlah: "Rp 45.000", bungkus: "3", dompetId: "3", kategoriId: "7", kunci: "0b0f6c4e-1111-4222-8333-944455556666" });
+    expect("data" in r && r.data).toMatchObject({ jumlah: 45000, bungkus: 3, dompetId: 3, kategoriId: 7, kunci: "0b0f6c4e-1111-4222-8333-944455556666" });
   });
-  it("menolak jumlah kosong", () => {
-    expect(bacaFormEntri({ jenis: "pengeluaran", tanggal: tgl, jumlah: "", dompetId: "1" })).toEqual({ galat: "Isi jumlah uangnya dulu, ya." });
+  it("kunci yang aneh diabaikan", () => {
+    const r = bacaFormEntri({ jenis: "keluar", tanggal: tgl, jumlah: "1000", dompetId: "1", kategoriId: "2", kunci: "x'; drop" });
+    expect("data" in r && r.data.kunci).toBeNull();
   });
-  it("kirim resi wajib nomor resi dan membuang spasi", () => {
-    expect(bacaFormEntri({ jenis: "kirim", tanggal: tgl, resi: "" })).toHaveProperty("galat");
-    const r = bacaFormEntri({ jenis: "kirim", tanggal: tgl, resi: " JP 1234 5678 ", kurir: "J&T", pesananId: "9" });
-    expect("data" in r && r.data).toMatchObject({ resi: "JP12345678", kurir: "J&T", pesananId: 9, jumlah: 0 });
+  it("menolak jumlah kosong, dompet kosong, dan kategori kosong", () => {
+    expect(bacaFormEntri({ jenis: "keluar", tanggal: tgl, jumlah: "", dompetId: "1", kategoriId: "2" })).toEqual({ galat: "Isi jumlah uangnya dulu, ya." });
+    expect(bacaFormEntri({ jenis: "keluar", tanggal: tgl, jumlah: "1000", kategoriId: "2" })).toHaveProperty("galat");
+    expect(bacaFormEntri({ jenis: "masuk", tanggal: tgl, jumlah: "1000", dompetId: "1" })).toHaveProperty("galat");
   });
-  it("biaya tarik tidak boleh melebihi dana", () => {
-    expect(bacaFormEntri({ jenis: "tarik_dana", tanggal: tgl, jumlah: "1000", biaya: "2000", dompetTujuanId: "2" })).toHaveProperty("galat");
+  it("pindah uang: tujuan wajib, tidak boleh sama, biaya lebih kecil dari jumlah", () => {
+    expect(bacaFormEntri({ jenis: "pindah", tanggal: tgl, jumlah: "1000", dompetId: "3" })).toHaveProperty("galat");
+    expect(bacaFormEntri({ jenis: "pindah", tanggal: tgl, jumlah: "1000", dompetId: "3", dompetTujuanId: "3" })).toHaveProperty("galat");
+    expect(bacaFormEntri({ jenis: "pindah", tanggal: tgl, jumlah: "1000", biaya: "1000", dompetId: "3", dompetTujuanId: "2" })).toHaveProperty("galat");
+    const r = bacaFormEntri({ jenis: "pindah", tanggal: tgl, jumlah: "1000", biaya: "100", dompetId: "3", dompetTujuanId: "2", kategoriId: "9" });
+    expect("data" in r && r.data).toMatchObject({ biaya: 100, dompetTujuanId: 2, kategoriId: null });
   });
-  it("menolak tanggal yang tidak ada dan jenis penyesuaian dari form", () => {
-    expect(bacaFormEntri({ jenis: "catatan", tanggal: "2026-02-30", keterangan: "x" })).toHaveProperty("galat");
-    expect(bacaFormEntri({ jenis: "penyesuaian", tanggal: tgl, jumlah: "1000" })).toHaveProperty("galat");
+  it("menolak tanggal yang tidak ada, jenis lama, dan penyesuaian dari form", () => {
+    expect(bacaFormEntri({ jenis: "keluar", tanggal: "2026-02-30", jumlah: "1000", dompetId: "1", kategoriId: "2" })).toHaveProperty("galat");
+    for (const jenis of ["penyesuaian", "penjualan", "kirim", "catatan", "arsip_resi"]) {
+      expect(bacaFormEntri({ jenis, tanggal: tgl, jumlah: "1000", dompetId: "1" })).toHaveProperty("galat");
+    }
+  });
+  it("nama kategori dirapikan dan dibatasi", () => {
+    expect(bacaNamaKategori("  Sewa   tempat ")).toEqual({ nama: "Sewa tempat" });
+    expect(bacaNamaKategori("")).toHaveProperty("galat");
+    expect(bacaNamaKategori("x".repeat(41))).toHaveProperty("galat");
   });
 });

@@ -1,42 +1,47 @@
 import { keCsv } from "./csv";
-import { JENIS, adalahJenis } from "./jenis";
+import { JENIS, adalahArsip, adalahJenis } from "./jenis";
 import type { Ringkasan } from "./hitung";
 import type { EntriLengkap } from "./layanan";
 
-/** Isi file unduhan laporan: ringkasan di atas, lalu semua catatan. */
-export function csvLaporan(r: { dari: string; sampai: string; ringkasan: Ringkasan; daftar: EntriLengkap[] }, namaDompet: Map<number, string>) {
+/** Isi file unduhan laporan: ringkasan di atas, rincian per kategori, lalu semua catatan. */
+export function csvLaporan(
+  r: { dari: string; sampai: string; ringkasan: Ringkasan; daftar: EntriLengkap[] },
+  namaDompet: Map<number, string>,
+  kategori: { id: number; arah: string; nama: string }[] = [],
+) {
   const s = r.ringkasan;
   const nama = (id: number | null) => (id ? namaDompet.get(id) ?? "" : "");
   const baris: (string | number | null)[][] = [
     ["Laporan Catatan Usaha", `${r.dari} s/d ${r.sampai}`],
     [],
-    ["Uang masuk", s.uangMasuk],
-    ["Uang keluar", s.uangKeluar],
-    ["Laba kasar", s.labaKasar],
-    ["Jumlah pesanan", s.jumlahPesanan],
-    ["Barang terjual (pcs)", s.jumlahBungkus],
-    ["Omzet pesanan (info penjualan)", s.omzetPesanan],
-    ["Dana TikTok masuk", s.danaTiktokMasuk],
-    ["Tarik dana (pindah saldo)", s.pindahSaldo],
-    ["Biaya tarik dana", s.biayaTarik],
+    ["Uang masuk (usaha)", s.uangMasuk],
+    ["Uang keluar (usaha)", s.uangKeluar],
+    ["Laba", s.labaKasar],
+    ["Tambah modal", s.modal],
+    ["Prive (ambil untuk pribadi)", s.prive],
+    ["Pindah uang", s.pindahUang],
+    ["Biaya pindah uang", s.biayaPindah],
+    ["Barang terjual (pcs)", s.barangTerjual],
     ["Penyesuaian saldo", s.penyesuaian],
-    ["Resi dikirim", s.jumlahResi],
     [],
-    ["Tanggal", "Jenis", "Keterangan", "Jumlah", "Biaya", "Pcs", "Dompet", "Ke dompet", "Kurir", "Resi", "Untuk pesanan"],
+    ["Kategori", "Arah", "Banyak", "Jumlah"],
   ];
+  for (const k of kategori) {
+    const v = s.perKategori[k.id];
+    if (v) baris.push([k.nama, k.arah === "masuk" ? "Uang masuk" : "Uang keluar", v.banyak, v.total]);
+  }
+  baris.push([], ["Tanggal", "Jenis", "Kategori", "Keterangan", "Jumlah", "Biaya", "Pcs", "Dompet", "Ke dompet"]);
   for (const e of [...r.daftar].reverse()) {
     baris.push([
       e.tanggal,
       adalahJenis(e.jenis) ? JENIS[e.jenis].label : e.jenis,
-      e.keterangan,
-      e.jumlah,
+      e.kategoriNama,
+      e.jenis === "arsip_resi" ? [e.kurir, e.resi, e.keterangan].filter(Boolean).join(" ") : e.keterangan,
+      adalahArsip(e.jenis) ? null : e.jumlah,
       e.biaya || null,
       e.bungkus ?? null,
-      e.jenis === "penjualan" && !e.dompetId ? "Lewat TikTok" : nama(e.dompetId),
+      nama(e.dompetId),
       nama(e.dompetTujuanId),
-      e.kurir,
-      e.resi,
-      e.pesanan ? `#${e.pesanan.id} ${e.pesanan.keterangan}` : null,
     ]);
   }
   return keCsv(baris);

@@ -6,8 +6,8 @@ import { revalidatePath } from "next/cache";
 import { ambilDb } from "@/lib/db";
 import { catatGagal, cekMasuk, hapusGagal, terkunci } from "@/lib/akun";
 import { akhiriSesi, mulaiSesi, wajibMasuk } from "@/lib/sesi";
-import { bacaFormEntri } from "@/lib/validasi";
-import { cocokkanSaldo, hapusEntri, simpanEntri } from "@/lib/layanan";
+import { bacaFormEntri, bacaKunci, bacaNamaKategori } from "@/lib/validasi";
+import { aturTampilKategori, cocokkanSaldo, gantiNamaKategori, hapusEntri, hapusKategori, simpanEntri, tambahKategori } from "@/lib/layanan";
 import { bacaRupiah, rupiah } from "@/lib/uang";
 import { hariIni, sahTanggal } from "@/lib/tanggal";
 
@@ -65,8 +65,45 @@ export async function cocokkanAksi(_: Hasil, form: FormData): Promise<Hasil> {
   }
   if (!Object.keys(sebenarnya).length) return { galat: "Isi saldo sebenarnya minimal satu dompet." };
   const tgl = String(form.get("tanggal") ?? "");
-  const dibuat = await cocokkanSaldo(ambilDb(), p.id, sebenarnya, sahTanggal(tgl) ? tgl : hariIni());
+  const kunci = bacaKunci(String(form.get("kunci") ?? ""));
+  const dibuat = await cocokkanSaldo(ambilDb(), p.id, sebenarnya, sahTanggal(tgl) ? tgl : hariIni(), kunci);
   revalidatePath("/", "layout");
   if (!dibuat.length) return { pesan: "Saldo sudah cocok, tidak ada yang perlu disesuaikan." };
   return { pesan: "Disesuaikan: " + dibuat.map((d) => `${d.dompet} ${d.selisih > 0 ? "+" : ""}${rupiah(d.selisih)}`).join(", ") };
+}
+
+/** Pengaturan kategori: tambah, ganti nama, sembunyikan/tampilkan, hapus. */
+export async function kategoriAksi(_: Hasil, form: FormData): Promise<Hasil> {
+  const p = await wajibMasuk();
+  const db = ambilDb();
+  const aksi = String(form.get("aksi") ?? "");
+  const id = Number(form.get("id"));
+  let hasil: { galat?: string } = {};
+  let pesan = "";
+  if (aksi === "tambah") {
+    const arah = String(form.get("arah") ?? "");
+    if (arah !== "masuk" && arah !== "keluar") return { galat: "Pilih kategori uang masuk atau uang keluar." };
+    const n = bacaNamaKategori(String(form.get("nama") ?? ""));
+    if ("galat" in n) return { galat: n.galat };
+    hasil = await tambahKategori(db, p.id, arah, n.nama);
+    pesan = `Kategori "${n.nama}" ditambahkan.`;
+  } else if (!Number.isInteger(id)) {
+    return { galat: "Kategori tidak ditemukan." };
+  } else if (aksi === "ganti") {
+    const n = bacaNamaKategori(String(form.get("nama") ?? ""));
+    if ("galat" in n) return { galat: n.galat };
+    hasil = await gantiNamaKategori(db, p.id, id, n.nama);
+    pesan = "Nama kategori diganti.";
+  } else if (aksi === "sembunyikan" || aksi === "tampilkan") {
+    hasil = await aturTampilKategori(db, p.id, id, aksi === "tampilkan");
+    pesan = aksi === "tampilkan" ? "Kategori ditampilkan lagi." : "Kategori disembunyikan.";
+  } else if (aksi === "hapus") {
+    hasil = await hapusKategori(db, p.id, id);
+    pesan = "Kategori dihapus.";
+  } else {
+    return { galat: "Aksi tidak dikenal." };
+  }
+  if (hasil.galat) return { galat: hasil.galat };
+  revalidatePath("/", "layout");
+  return { pesan };
 }

@@ -1,53 +1,62 @@
 # Catatan Usaha
 
-Jurnal usaha harian yang sangat sederhana untuk penjual online pemula, misalnya penjual basreng di TikTok Shop.
-Semua diisi manual dari HP: tidak perlu printer resi, scanner, atau integrasi apa pun.
+Catatan keuangan pribadi yang sangat sederhana untuk pemilik usaha kecil (UMKM) yang berjualan, misalnya lewat TikTok Shop.
+Dipakai satu orang, diisi manual dari HP. Fokusnya hanya uang: berapa yang masuk, berapa yang keluar, di mana uangnya sekarang, dan berapa labanya.
 
 Dibuat dengan Next.js (App Router, TypeScript) dan PostgreSQL. Bisa dijalankan di VPS kecil.
 
 ## Isinya
 
-- **Beranda / Jurnal:** daftar catatan per tanggal, total uang sekarang, saldo tiap dompet, ringkasan hari ini dan bulan ini, serta daftar pesanan yang belum dikirim.
-- **Catat:** satu tombol besar, pilih jenisnya, isi sedikit, simpan.
-- **Laporan:** hari ini, minggu ini, bulan ini, atau pilih tanggal. Ada unduh Excel (CSV) dan tampilan cetak / simpan PDF dari browser.
-- **Cocokkan saldo:** ketik uang asli di tiap dompet, selisihnya dicatat otomatis.
-- **Masuk dengan email dan kata sandi.** Data tiap akun terpisah.
+- **Beranda / Jurnal:** total uang sekarang, saldo tiap dompet, ringkasan hari ini dan bulan ini, dan daftar catatan per tanggal.
+- **Catat:** hanya tiga tombol: Uang masuk, Uang keluar, Pindah uang.
+- **Samakan saldo:** ketik uang asli di tiap dompet (juga untuk saldo awal), selisihnya dicatat otomatis.
+- **Laporan:** hari ini, minggu ini, bulan ini, atau pilih tanggal. Rincian per kategori, unduh Excel (CSV), dan cetak / simpan PDF.
+- **Atur kategori:** ganti nama, tambah, atau sembunyikan kategori sesuai usahanya.
 
-### Jenis catatan
+### Tiga jenis catatan
 
-| Jenis | Kapan dipakai | Pengaruh ke uang |
+| Tombol | Kapan dipakai | Pengaruh ke uang |
 |---|---|---|
-| 🛒 Pesanan masuk | Ada yang beli | Lewat TikTok: hanya dicatat sebagai omzet, uangnya nanti lewat "Dana TikTok masuk". Dibayar langsung (tunai/transfer): uang masuk ke dompet itu. |
-| 📦 Kirim resi | Paket dikirim | Tidak ada uang. Dihubungkan ke pesanannya, jadi pesanan berubah jadi "Dikirim". |
-| 💰 Dana TikTok masuk | Dana cair di Seller Center (sekali sehari) | Uang masuk ke **Saldo TikTok**. Isi angka yang sudah dipotong biaya TikTok. |
-| 🏦 Tarik dana | Saldo TikTok ditarik ke rekening | Hanya **pindah saldo**, bukan pemasukan. Biaya tarik dicatat sebagai pengeluaran. |
-| 💸 Pengeluaran | Ongkir, plastik, iklan, dll | Uang keluar dari dompet yang dipilih. |
-| 🧺 Belanja bahan | Singkong, bumbu, minyak | Uang keluar dari dompet yang dipilih. |
-| 📝 Catatan | Catatan bebas | Tidak ada uang. |
-| ⚖️ Penyesuaian saldo | Dibuat oleh "Cocokkan saldo" | Mengubah saldo, **tidak** dihitung ke laba. |
+| 💰 Uang masuk | Dana pesanan TikTok masuk ke saldo Seller Center, ada yang bayar langsung, atau menambah modal | Saldo dompet yang dipilih bertambah. |
+| 💸 Uang keluar | Belanja bahan, produksi, kemasan, ongkir, iklan, atau ambil uang untuk pribadi | Saldo dompet yang dipilih berkurang. |
+| 🔁 Pindah uang | Tarik saldo TikTok ke rekening, ambil tunai di ATM, setor tunai | Hanya pindah tempat. Total uang tetap, kecuali biaya (dihitung uang keluar). |
 
-Tiga dompet bawaan: **Tunai**, **Rekening / E-wallet**, **Saldo TikTok**.
+Penyesuaian saldo dibuat otomatis oleh *Samakan saldo*. Tiga dompet bawaan: **Tunai**, **Rekening / E-wallet**, **Saldo TikTok**.
 
-### Aturan hitungnya (supaya tidak terhitung dua kali)
+### Kategori
 
-- **Uang masuk** = pesanan yang dibayar langsung + dana TikTok yang cair.
-- **Uang keluar** = pengeluaran + belanja bahan + biaya tarik dana.
-- **Laba kasar** = uang masuk − uang keluar. Ini hitungan uang sederhana, belum memperhitungkan stok yang belum terjual.
-- **Omzet pesanan** ditampilkan terpisah sebagai info penjualan. Pesanan lewat TikTok **tidak** masuk "uang masuk", karena uangnya baru dihitung saat "Dana TikTok masuk". Jadi tidak ada yang terhitung dua kali.
-- Selalu berlaku: perubahan total saldo = laba kasar + penyesuaian. Ini diuji otomatis.
+Uang masuk dan uang keluar selalu diberi kategori. Kategori bawaan sengaja umum (tidak menyebut produk tertentu) dan bisa diubah:
+
+- Uang masuk: **Hasil jualan**, **Tambah modal** 🔒
+- Uang keluar: **Bahan baku**, **Produksi**, **Kemasan**, **Ongkir**, **Iklan & promosi**, **Lainnya**, **Prive (ambil untuk pribadi)** 🔒
+
+Kategori bergembok tidak bisa diubah karena memengaruhi hitungan laba. Kategori yang sudah dipakai tidak bisa dihapus (catatan lama tetap utuh), tapi bisa disembunyikan.
+
+### Aturan hitungnya
+
+- **Uang masuk** = uang masuk berkategori usaha (misalnya Hasil jualan).
+- **Uang keluar** = uang keluar berkategori usaha + biaya pindah uang.
+- **Laba** = uang masuk − uang keluar. Hitungan uang sederhana, belum memperhitungkan stok.
+- **Tambah modal** dan **Prive** ditampilkan terpisah: mengubah saldo, tapi tidak mengubah laba. Jadi laba usaha tetap jujur walau uang pribadi dan uang usaha bercampur.
+- Penjualan lewat TikTok dicatat saat dananya masuk ke saldo Seller Center (sudah dipotong biaya TikTok), jadi tidak ada yang terhitung dua kali.
+- Selalu berlaku: perubahan total saldo = laba + modal − prive + penyesuaian. Ini diuji otomatis.
+- Tombol Simpan atau Samakan saldo yang tertekan dua kali tidak membuat catatan dobel.
 
 Semua angka dihitung dari satu aturan di `src/lib/hitung.ts`, jadi saldo, beranda, laporan, dan file unduhan selalu cocok.
 
+### Catatan lama
+
+Versi sebelumnya punya 8 jenis catatan. Migrasi `002_tiga_tombol.sql` mengubahnya otomatis: Dana TikTok masuk dan pesanan yang dibayar langsung jadi *Uang masuk · Hasil jualan*, Belanja bahan jadi *Uang keluar · Bahan baku*, Pengeluaran jadi *Uang keluar · Lainnya*, Tarik dana jadi *Pindah uang*. Pesanan lewat TikTok, resi, dan catatan bebas lama disimpan sebagai arsip tanpa uang. Saldo dan laba tidak berubah.
+
 ## Contoh alur harian
 
-1. **Pertama kali pakai:** buka *Cocokkan saldo*, isi uang tunai, saldo rekening, dan saldo TikTok saat ini. Itu jadi saldo awal.
-2. **Pagi, belanja bahan:** Catat → Belanja bahan → Rp60.000 dari Tunai, "Singkong & bumbu".
-3. **Ada pesanan di TikTok:** Catat → Pesanan masuk → Rp30.000, 2 bungkus, dibayar lewat TikTok, "Rina, pedas".
-4. **Paket dikirim:** di Beranda muncul "1 pesanan belum dikirim" → tekan **Catat resi** → pilih kurir, tempel nomor resi.
-5. **Dana TikTok cair:** Catat → Dana TikTok masuk → isi angka yang cair di Seller Center. Saldo TikTok bertambah.
-6. **Tarik ke rekening:** Catat → Tarik dana → jumlah yang ditarik, biaya tarik kalau ada, masuk ke Rekening.
-7. **Beli plastik:** Catat → Pengeluaran → Rp10.000 dari Rekening.
-8. **Malam:** buka *Laporan* → Hari ini. Lihat uang masuk, uang keluar, laba kasar, dan resi yang dikirim. Sesekali *Cocokkan saldo* dengan uang asli.
+1. **Pertama kali pakai:** buka *Samakan saldo*, isi uang tunai, saldo rekening, dan saldo TikTok saat ini. Itu jadi saldo awal.
+2. **Pagi, belanja bahan:** Catat → Uang keluar → Rp60.000 · Bahan baku · dari Tunai.
+3. **Dana pesanan TikTok masuk saldo Seller Center:** Catat → Uang masuk → Rp68.000 · ke Saldo TikTok · Hasil jualan.
+4. **Tetangga beli langsung:** Catat → Uang masuk → Rp15.000 · ke Tunai · Hasil jualan.
+5. **Tarik ke rekening:** Catat → Pindah uang → Rp68.000 dari Saldo TikTok ke Rekening, biaya kalau ada.
+6. **Ambil uang untuk belanja rumah:** Catat → Uang keluar → Rp50.000 · Prive · dari Tunai.
+7. **Malam:** buka *Laporan* → Hari ini. Sesekali *Samakan saldo* dengan uang asli.
 
 ## Menjalankan di komputer sendiri
 
@@ -57,7 +66,7 @@ Butuh Node.js 20.12 ke atas (disarankan 22) dan PostgreSQL.
 npm install
 cp .env.example .env        # lalu isi DATABASE_URL dan SESI_RAHASIA
 npm run db:migrate          # buat tabel
-npm run buat-akun -- email@contoh.com "Basreng Bu Ani"   # kata sandi ditanyakan
+npm run buat-akun -- email@contoh.com "Usaha Bu Ani"   # kata sandi ditanyakan
 npm run dev                 # buka http://localhost:3000
 ```
 
@@ -86,7 +95,7 @@ Lihat [DEPLOY.md](DEPLOY.md): pakai Docker Compose, atau Node + PM2, plus contoh
 ## Struktur singkat
 
 ```
-src/app/(app)/        halaman setelah masuk: beranda, catat, entri/[id], cocokkan, laporan
+src/app/(app)/        halaman setelah masuk: beranda, catat, entri/[id], cocokkan, laporan, pengaturan
 src/app/masuk/        halaman masuk
 src/app/aksi.ts       aksi server (simpan, hapus, masuk, keluar, cocokkan)
 src/lib/hitung.ts     satu-satunya aturan uang (saldo & ringkasan)
@@ -99,9 +108,8 @@ tests/                tes unit, tes alur, uji asap
 
 ## Ide lanjutan (sengaja belum dibuat)
 
-- Stok bahan baku dan basreng siap jual.
-- Modal per bungkus (HPP) supaya laba per pesanan kelihatan.
-- Kategori pengeluaran (ongkir, kemasan, iklan).
+- Stok bahan baku dan barang siap jual.
+- Modal per barang (HPP) supaya laba per produk kelihatan.
 - Pasang ke layar utama HP sebagai aplikasi (PWA).
 
 Jangan commit file `.env` atau data penjualan asli ke repo ini.

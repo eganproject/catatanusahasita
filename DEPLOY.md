@@ -38,7 +38,7 @@ curl -fsSL https://get.docker.com | sh
 Tabel dibuat otomatis saat aplikasi mulai. Buat akun pemilik toko:
 
 ```bash
-docker compose run --rm -it app node scripts/buat-akun.mjs email@contoh.com "Basreng Bu Ani"
+docker compose run --rm -it app node scripts/buat-akun.mjs email@contoh.com "Usaha Bu Ani"
 ```
 
 Update versi baru: `git pull && docker compose up -d --build`
@@ -54,7 +54,7 @@ sudo npm install -g pm2
 npm ci
 npm run build
 npm run db:migrate
-npm run buat-akun -- email@contoh.com "Basreng Bu Ani"
+npm run buat-akun -- email@contoh.com "Usaha Bu Ani"
 pm2 start ecosystem.config.cjs
 pm2 save && pm2 startup     # supaya jalan lagi setelah VPS restart
 ```

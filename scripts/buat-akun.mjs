@@ -1,6 +1,6 @@
 /**
- * Buat akun pemilik toko. Dompet Tunai, Rekening/E-wallet, dan Saldo TikTok dibuat otomatis saat pertama masuk.
- * Pakai:       npm run buat-akun -- email@contoh.com "Basreng Bu Ani"
+ * Buat akun pemilik toko. Dompet (Tunai, Rekening/E-wallet, Saldo TikTok) dan kategori bawaan dibuat otomatis saat pertama masuk.
+ * Pakai:       npm run buat-akun -- email@contoh.com "Usaha Bu Ani"
  * Ganti sandi: npm run buat-akun -- email@contoh.com --ganti-sandi
  * Kata sandi ditanyakan di layar (tidak tersimpan di riwayat terminal).
  */
@@ -22,7 +22,7 @@ const [emailMentah, nama] = process.argv.slice(2);
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error("DATABASE_URL belum diisi (cek file .env)");
 if (!emailMentah || !/^[^\s@]+@[^\s@]+$/.test(emailMentah.trim())) {
-  console.error('Contoh: npm run buat-akun -- email@contoh.com "Basreng Bu Ani"');
+  console.error('Contoh: npm run buat-akun -- email@contoh.com "Usaha Bu Ani"');
   process.exit(1);
 }
 const email = emailMentah.trim().toLowerCase();
