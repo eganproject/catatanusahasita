@@ -4,84 +4,94 @@ import { useState } from "react";
 
 export type Suasana = "senang" | "girang" | "sedih";
 
-/** Gambar si Basreng: stik basreng imut berpita pink. Murni SVG, tanpa file gambar. */
-export function GambarBasreng({ suasana = "senang", ukuran = 96 }: { suasana?: Suasana; ukuran?: number }) {
+/** Gambar si Celi: celengan babi imut berpita. Murni SVG, tanpa file gambar. */
+export function GambarCeli({ suasana = "senang", ukuran = 96 }: { suasana?: Suasana; ukuran?: number }) {
   return (
-    <svg viewBox="0 0 120 140" width={ukuran} height={ukuran * (140 / 120)} aria-hidden focusable="false" className="basreng-svg">
+    <svg viewBox="0 0 120 120" width={ukuran} height={ukuran} aria-hidden focusable="false" className="celi-svg">
       {/* bayangan */}
-      <ellipse cx="60" cy="132" rx="30" ry="5" fill="#f3c6d3" />
-      <g transform="rotate(-7 60 72)">
-        {/* tangan */}
-        <path d="M28 78 q-12 -4 -14 -16" stroke="#c9742a" strokeWidth="7" strokeLinecap="round" fill="none" className="tangan-kiri" />
-        <path d="M92 78 q12 -4 14 -16" stroke="#c9742a" strokeWidth="7" strokeLinecap="round" fill="none" className="tangan-kanan" />
-        {/* kaki */}
-        <ellipse cx="47" cy="124" rx="9" ry="5" fill="#c9742a" />
-        <ellipse cx="73" cy="124" rx="9" ry="5" fill="#c9742a" />
-        {/* badan */}
-        <rect x="27" y="22" width="66" height="102" rx="30" fill="#e8913a" />
-        <rect x="32" y="26" width="56" height="92" rx="26" fill="#f6ad55" />
-        <ellipse cx="46" cy="40" rx="9" ry="5" fill="#ffd49a" opacity=".8" />
-        {/* serpihan cabai & remah renyah */}
-        <circle cx="74" cy="42" r="2.2" fill="#c2410c" />
-        <circle cx="40" cy="98" r="2" fill="#c2410c" />
-        <circle cx="80" cy="102" r="2.4" fill="#c2410c" />
-        <circle cx="66" cy="110" r="1.6" fill="#b45309" />
-        <circle cx="52" cy="50" r="1.4" fill="#b45309" />
-        {/* pipi merona */}
-        <ellipse cx="41" cy="80" rx="7" ry="4.5" fill="#ff8fab" opacity=".75" />
-        <ellipse cx="79" cy="80" rx="7" ry="4.5" fill="#ff8fab" opacity=".75" />
-        {/* mata */}
-        {suasana === "girang" ? (
-          <g stroke="#3b1f2b" strokeWidth="3.5" strokeLinecap="round" fill="none">
-            <path d="M42 68 q6 -8 12 0" />
-            <path d="M66 68 q6 -8 12 0" />
-          </g>
-        ) : (
-          <g className="mata">
-            <ellipse cx="48" cy="67" rx="5.5" ry="7" fill="#3b1f2b" />
-            <ellipse cx="72" cy="67" rx="5.5" ry="7" fill="#3b1f2b" />
-            <circle cx="50" cy="64" r="2" fill="#fff" />
-            <circle cx="74" cy="64" r="2" fill="#fff" />
-            {suasana === "sedih" ? (
-              <path d="M80 72 q3 6 0 9 q-3 -3 0 -9" fill="#7cc4ff" />
-            ) : null}
-          </g>
-        )}
-        {/* mulut */}
-        {suasana === "girang" ? (
-          <path d="M52 80 q8 12 16 0 z" fill="#3b1f2b" />
-        ) : suasana === "sedih" ? (
-          <path d="M53 85 q7 -6 14 0" stroke="#3b1f2b" strokeWidth="3" strokeLinecap="round" fill="none" />
-        ) : (
-          <path d="M53 80 q3.5 4 7 0 q3.5 4 7 0" stroke="#3b1f2b" strokeWidth="3" strokeLinecap="round" fill="none" />
-        )}
-        {/* pita pink */}
-        <g transform="translate(60 22)">
-          <path d="M0 0 L-16 -10 Q-20 0 -16 10 Z" fill="#ff6b9a" />
-          <path d="M0 0 L16 -10 Q20 0 16 10 Z" fill="#ff6b9a" />
-          <circle r="5" fill="#e0457b" />
+      <ellipse cx="60" cy="113" rx="34" ry="5" fill="#f3c6d3" />
+      {/* koin yang mau masuk */}
+      <g className="koin">
+        <circle cx="60" cy="10" r="8" fill="#ffd166" stroke="#e0a72e" strokeWidth="2" />
+        <path d="M57 10 h6" stroke="#c98a12" strokeWidth="2" strokeLinecap="round" />
+      </g>
+      {/* kaki */}
+      <rect x="30" y="92" width="13" height="17" rx="6" fill="#f48fb1" />
+      <rect x="77" y="92" width="13" height="17" rx="6" fill="#f48fb1" />
+      {/* ekor keriting */}
+      <path d="M103 66 q10 -2 7 -10 q-3 -6 -8 0" stroke="#f48fb1" strokeWidth="4" strokeLinecap="round" fill="none" className="ekor" />
+      {/* tangan */}
+      <path d="M18 70 q-10 -4 -10 -16" stroke="#f48fb1" strokeWidth="7" strokeLinecap="round" fill="none" className="tangan-kiri" />
+      <path d="M102 76 q10 -4 12 -16" stroke="#f48fb1" strokeWidth="7" strokeLinecap="round" fill="none" className="tangan-kanan" />
+      {/* telinga */}
+      <path d="M30 34 L26 14 L46 26 Z" fill="#f48fb1" />
+      <path d="M90 34 L94 14 L74 26 Z" fill="#f48fb1" />
+      <path d="M32 30 L30 20 L40 26 Z" fill="#ffc2d6" />
+      <path d="M88 30 L90 20 L80 26 Z" fill="#ffc2d6" />
+      {/* badan */}
+      <ellipse cx="60" cy="66" rx="46" ry="42" fill="#ffadc8" />
+      <ellipse cx="60" cy="68" rx="40" ry="36" fill="#ffbfd4" />
+      <ellipse cx="40" cy="44" rx="10" ry="6" fill="#ffe3ec" opacity=".9" />
+      {/* celah koin */}
+      <rect x="50" y="27" width="20" height="5" rx="2.5" fill="#d9608a" />
+      {/* hati kecil di perut */}
+      <path d="M60 98 c-3 -4 -9 -2 -8 2 c1 3 8 7 8 7 s7 -4 8 -7 c1 -4 -5 -6 -8 -2z" fill="#ff6b9a" />
+      {/* pipi merona */}
+      <ellipse cx="32" cy="72" rx="7" ry="4.5" fill="#ff7aa2" opacity=".55" />
+      <ellipse cx="88" cy="72" rx="7" ry="4.5" fill="#ff7aa2" opacity=".55" />
+      {/* mata */}
+      {suasana === "girang" ? (
+        <g stroke="#3b1f2b" strokeWidth="3.5" strokeLinecap="round" fill="none">
+          <path d="M34 58 q6 -8 12 0" />
+          <path d="M74 58 q6 -8 12 0" />
         </g>
+      ) : (
+        <g className="mata">
+          <ellipse cx="40" cy="57" rx="5.5" ry="7" fill="#3b1f2b" />
+          <ellipse cx="80" cy="57" rx="5.5" ry="7" fill="#3b1f2b" />
+          <circle cx="42" cy="54" r="2" fill="#fff" />
+          <circle cx="82" cy="54" r="2" fill="#fff" />
+          {suasana === "sedih" ? <path d="M86 62 q3 6 0 9 q-3 -3 0 -9" fill="#7cc4ff" /> : null}
+        </g>
+      )}
+      {/* moncong */}
+      <ellipse cx="60" cy="72" rx="14" ry="10" fill="#f48fb1" />
+      <ellipse cx="55" cy="72" rx="2.6" ry="3.6" fill="#c2456f" />
+      <ellipse cx="65" cy="72" rx="2.6" ry="3.6" fill="#c2456f" />
+      {/* mulut */}
+      {suasana === "girang" ? (
+        <path d="M53 85 q7 9 14 0 z" fill="#3b1f2b" />
+      ) : suasana === "sedih" ? (
+        <path d="M54 89 q6 -5 12 0" stroke="#3b1f2b" strokeWidth="3" strokeLinecap="round" fill="none" />
+      ) : (
+        <path d="M54 85 q3 4 6 0 q3 4 6 0" stroke="#3b1f2b" strokeWidth="3" strokeLinecap="round" fill="none" />
+      )}
+      {/* pita */}
+      <g transform="translate(84 22) rotate(20)">
+        <path d="M0 0 L-12 -8 Q-15 0 -12 8 Z" fill="#e0457b" />
+        <path d="M0 0 L12 -8 Q15 0 12 8 Z" fill="#e0457b" />
+        <circle r="4" fill="#a8204f" />
       </g>
     </svg>
   );
 }
 
 const CELOTEH = [
-  "Aku basreng, bukan baso goreng… eh, sama ya? 🤭",
+  "Aku Celi, celengan paling imut se-Indonesia 🐷",
   "Catat dulu, rebahan kemudian 😌",
-  "Pedasnya basreng kalah sama semangatmu 🔥",
-  "Jangan lupa minum air putih ya. Aku aja udah kering 🥲",
-  "Kamu kayak basreng: bikin nagih 💗",
+  "Semangatmu bikin perutku penuh koin 🪙",
+  "Jangan lupa minum air putih ya 💧",
   "Satu pesanan, dua pesanan, lama-lama jadi juragan 👑",
   "Capek? Sini, peluk virtual dulu 🫂",
-  "Jangan colek aku terus, nanti remahnya jatuh 🙈",
-  "Cuan itu kayak kerupuk: renyah kalau dijaga 💰",
-  "Aku dibuat pakai cinta. Dan sedikit cabai 🌶️",
+  "Jangan colek aku terus, nanti koinnya jatuh 🙈",
+  "Oink! Itu artinya 'aku sayang kamu' 💗",
+  "Aku diisi koin, kamu diisi semangat ya 💪",
   "Kalau pesanan sepi, aku joget dulu biar rame 💃",
   "Hari ini udah senyum belum? Senyum dong 😚",
-];
+  "Cuan kecil juga cuan. Aku bangga sama kamu 🥹",
+]
 
-/** Si Basreng yang bisa diajak main: tekan untuk dengar celotehnya. */
+/** Si Celi yang bisa diajak main: tekan untuk dengar celotehnya. */
 export function Maskot({ ukuran = 96, sapaan, samping = false }: { ukuran?: number; sapaan?: string; samping?: boolean }) {
   const [ke, setKe] = useState(-1);
   const [goyang, setGoyang] = useState(0);
@@ -100,9 +110,9 @@ export function Maskot({ ukuran = 96, sapaan, samping = false }: { ukuran?: numb
   return (
     <div className={samping ? "maskot samping" : "maskot"}>
       {teks ? <p className="gelembung" aria-live="polite" key={`t${ke}`}>{teks}</p> : null}
-      <button type="button" className="maskot-tombol" onClick={colek} aria-label="Colek si Basreng">
+      <button type="button" className="maskot-tombol" onClick={colek} aria-label="Colek si Celi">
         <span key={goyang} className={goyang ? "loncat" : "napas"}>
-          <GambarBasreng suasana={goyang ? "girang" : "senang"} ukuran={ukuran} />
+          <GambarCeli suasana={goyang ? "girang" : "senang"} ukuran={ukuran} />
         </span>
         {goyang ? <span key={`h${goyang}`} className="hati-terbang" aria-hidden>💗</span> : null}
       </button>

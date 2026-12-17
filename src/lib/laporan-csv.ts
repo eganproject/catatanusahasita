@@ -14,7 +14,7 @@ export function csvLaporan(r: { dari: string; sampai: string; ringkasan: Ringkas
     ["Uang keluar", s.uangKeluar],
     ["Laba kasar", s.labaKasar],
     ["Jumlah pesanan", s.jumlahPesanan],
-    ["Jumlah bungkus", s.jumlahBungkus],
+    ["Barang terjual (pcs)", s.jumlahBungkus],
     ["Omzet pesanan (info penjualan)", s.omzetPesanan],
     ["Dana TikTok masuk", s.danaTiktokMasuk],
     ["Tarik dana (pindah saldo)", s.pindahSaldo],
@@ -22,7 +22,7 @@ export function csvLaporan(r: { dari: string; sampai: string; ringkasan: Ringkas
     ["Penyesuaian saldo", s.penyesuaian],
     ["Resi dikirim", s.jumlahResi],
     [],
-    ["Tanggal", "Jenis", "Keterangan", "Jumlah", "Biaya", "Bungkus", "Dompet", "Ke dompet", "Kurir", "Resi", "Untuk pesanan"],
+    ["Tanggal", "Jenis", "Keterangan", "Jumlah", "Biaya", "Pcs", "Dompet", "Ke dompet", "Kurir", "Resi", "Untuk pesanan"],
   ];
   for (const e of [...r.daftar].reverse()) {
     baris.push([

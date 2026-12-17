@@ -1,18 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { GambarBasreng, type Suasana } from "./Maskot";
+import { GambarCeli, type Suasana } from "./Maskot";
 
 type Gaya = { judul: string; sub: string; taburan: string[]; suasana: Suasana; arah: "jatuh" | "naik" };
 
-/** Reaksi si Basreng setelah menyimpan, sesuai jenis catatannya. */
+/** Reaksi si Celi setelah menyimpan, sesuai jenis catatannya. */
 const GAYA: Record<string, Gaya> = {
-  penjualan: { judul: "Yeay, ada yang beli! 🛒", sub: "Si Basreng langsung joget kegirangan 💃", taburan: ["💗", "💖", "✨", "🛒", "💕"], suasana: "girang", arah: "naik" },
+  penjualan: { judul: "Yeay, ada yang beli! 🛒", sub: "Si Celi langsung joget kegirangan 💃", taburan: ["💗", "💖", "✨", "🛒", "💕"], suasana: "girang", arah: "naik" },
   dana_tiktok: { judul: "Cuan cair! 💰", sub: "Hujan duit~ pegang dompetnya erat-erat!", taburan: ["💰", "💸", "🪙", "💗"], suasana: "girang", arah: "jatuh" },
   kirim: { judul: "Paketnya berangkat! 📦", sub: "Hati-hati di jalan ya, paket kesayangan 👋", taburan: ["📦", "💌", "🚚", "💗"], suasana: "girang", arah: "naik" },
   tarik_dana: { judul: "Pindah kantong, aman! 🏦", sub: "Uangnya cuma pindah rumah kok 🏠", taburan: ["🏦", "💗", "✨"], suasana: "senang", arah: "naik" },
   pengeluaran: { judul: "Pengeluaran dicatat ✍️", sub: "Keluar demi cuan, aku izinin 😌", taburan: ["💸", "💗", "✨"], suasana: "senang", arah: "jatuh" },
-  belanja_bahan: { judul: "Bahan siap! 🧺", sub: "Singkong & bumbu udah siap jadi temen-temenku 🌶️", taburan: ["🌶️", "🧄", "💗", "✨"], suasana: "girang", arah: "jatuh" },
+  belanja_bahan: { judul: "Bahan siap! 🧺", sub: "Modal udah siap, tinggal tunggu cuan 💪", taburan: ["🧺", "💗", "✨", "💕"], suasana: "girang", arah: "jatuh" },
   catatan: { judul: "Dicatat di hati 📝", sub: "…eh, maksudnya di aplikasi 🙈", taburan: ["💗", "💕", "📝"], suasana: "senang", arah: "naik" },
   terhapus: { judul: "Dadah, catatan 👋", sub: "Sudah dihapus. Jangan sedih, aku masih di sini 🥲", taburan: ["💧", "🤍"], suasana: "sedih", arah: "jatuh" },
 };
@@ -49,7 +49,7 @@ export function Perayaan({ jenis }: { jenis: string | null }) {
       ))}
       <div className="perayaan-kartu">
         <div className={g.suasana === "girang" ? "joget" : "loncat"}>
-          <GambarBasreng suasana={g.suasana} ukuran={110} />
+          <GambarCeli suasana={g.suasana} ukuran={110} />
         </div>
         <b>{g.judul}</b>
         <span>{g.sub}</span>

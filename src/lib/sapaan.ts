@@ -15,11 +15,11 @@ export function salamWaktu(jam: number): { salam: string; ikon: string } {
 const KATA_MANIS = [
   "Semangat jualan hari ini, kamu hebat! 💗",
   "Satu catatan kecil, satu langkah jadi juragan 👑",
-  "Basreng renyah, hati senang, cuan datang 🌶️",
+  "Hati senang, catatan rapi, cuan datang 💰",
   "Pelan-pelan aja, yang penting dicatat 😚",
   "Kamu udah keren banget sampai sejauh ini 💕",
-  "Jangan lupa makan dulu ya sebelum ngitung duit 🍚",
-  "Hari ini pasti ada kabar manis 🍬",
+  "Jangan lupa istirahat sebelum ngitung duit 🛋️",
+  "Hari ini pasti ada kabar manis 🌈",
 ];
 
 /** Kata manis yang berganti tiap hari (sama sepanjang hari supaya tidak bikin bingung). */

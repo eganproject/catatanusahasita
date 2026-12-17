@@ -1,4 +1,4 @@
-/* Tema "penuh lope": pink pastel, kartu seperti stiker, maskot si Basreng. */
+/* Tema "penuh lope": pink pastel, kartu seperti stiker, maskot si Celi (celengan). */
 :root {
   --latar: #fff4f7;
   --kartu: #ffffff;
@@ -98,10 +98,12 @@ h2 { font-size: 1.2rem; margin: 22px 0 10px; }
 .napas { animation: napas 3.2s ease-in-out infinite; }
 .loncat { animation: loncat .7s cubic-bezier(.3,1.6,.5,1); }
 .joget { animation: joget .5s ease-in-out infinite; transform-origin: 50% 100%; }
-.basreng-svg .mata { animation: kedip 4.5s infinite; transform-origin: 60px 67px; transform-box: view-box; }
-.basreng-svg .tangan-kanan { transform-origin: 92px 78px; transform-box: view-box; }
-.joget .basreng-svg .tangan-kanan, .loncat .basreng-svg .tangan-kanan { animation: lambai .35s ease-in-out infinite alternate; }
+.celi-svg .mata { animation: kedip 4.5s infinite; transform-origin: 60px 57px; transform-box: view-box; }
+.celi-svg .tangan-kanan { transform-origin: 102px 76px; transform-box: view-box; }
+.celi-svg .koin { animation: koin 3.2s ease-in infinite; }
+.joget .celi-svg .tangan-kanan, .loncat .celi-svg .tangan-kanan { animation: lambai .35s ease-in-out infinite alternate; }
 
+@keyframes koin { 0%, 55% { transform: translateY(-6px); opacity: 0; } 65% { opacity: 1; } 85% { transform: translateY(16px); opacity: 1; } 100% { transform: translateY(20px); opacity: 0; } }
 @keyframes napas { 0%,100% { transform: scale(1, 1); } 50% { transform: scale(1.03, .97); } }
 @keyframes loncat { 0% { transform: translateY(0) scale(1.1,.85); } 40% { transform: translateY(-22px) scale(.95,1.08) rotate(-6deg); } 70% { transform: translateY(0) scale(1.08,.92); } 100% { transform: none; } }
 @keyframes joget { 0%,100% { transform: rotate(-8deg) translateY(0); } 50% { transform: rotate(8deg) translateY(-8px); } }

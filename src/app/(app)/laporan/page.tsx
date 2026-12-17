@@ -58,7 +58,7 @@ export default async function Laporan({ searchParams }: { searchParams: Promise<
         <table>
           <tbody>
             <tr><td>Jumlah pesanan</td><td className="kanan">{s.jumlahPesanan}</td></tr>
-            <tr><td>Bungkus terjual</td><td className="kanan">{s.jumlahBungkus}</td></tr>
+            <tr><td>Barang terjual (pcs)</td><td className="kanan">{s.jumlahBungkus}</td></tr>
             <tr><td>Omzet pesanan <div className="redup">Info penjualan, bukan uang masuk</div></td><td className="kanan">{rupiah(s.omzetPesanan)}</td></tr>
             <tr><td>Pesanan lewat TikTok</td><td className="kanan">{rupiah(s.omzetLewatTiktok)}</td></tr>
             <tr><td>Dana TikTok masuk <div className="redup">Sudah dipotong biaya TikTok</div></td><td className="kanan">{rupiah(s.danaTiktokMasuk)}</td></tr>
@@ -81,7 +81,7 @@ export default async function Laporan({ searchParams }: { searchParams: Promise<
                 <td className="kanan">{j === "kirim" || j === "catatan" ? "–" : rupiah(v.total)}</td>
               </tr>
             ))}
-            {!Object.keys(s.perJenis).length ? <tr><td colSpan={3} className="redup">Belum ada catatan di rentang ini. Santai dulu 🍵</td></tr> : null}
+            {!Object.keys(s.perJenis).length ? <tr><td colSpan={3} className="redup">Belum ada catatan di rentang ini. Santai dulu ☁️</td></tr> : null}
           </tbody>
         </table>
       </section>

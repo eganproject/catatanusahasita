@@ -4,7 +4,7 @@ import { ringkasPerHari } from "@/lib/hitung";
 import { rupiah } from "@/lib/uang";
 import { formatTanggal } from "@/lib/tanggal";
 import type { EntriLengkap } from "@/lib/layanan";
-import { GambarBasreng } from "./Maskot";
+import { GambarCeli } from "./Maskot";
 
 type NamaDompet = Map<number, string>;
 
@@ -41,7 +41,7 @@ function Keterangan({ e }: { e: EntriLengkap }) {
   return (
     <>
       {e.keterangan ? <div className="ket">{e.keterangan}</div> : null}
-      {e.jenis === "penjualan" && e.bungkus ? <div className="ket">{e.bungkus} bungkus</div> : null}
+      {e.jenis === "penjualan" && e.bungkus ? <div className="ket">{e.bungkus} pcs</div> : null}
       {e.jenis === "penjualan" ? (
         e.pengiriman
           ? <span className="lencana hijau">{`Dikirim · ${[e.pengiriman.kurir, e.pengiriman.resi].filter(Boolean).join(" ")}`}</span>
@@ -55,7 +55,7 @@ export function DaftarJurnal({ daftar, dompet }: { daftar: EntriLengkap[]; dompe
   if (!daftar.length) {
     return (
       <div className="kartu kosong">
-        <div className="maskot-tengah"><GambarBasreng ukuran={72} /></div>
+        <div className="maskot-tengah"><GambarCeli ukuran={72} /></div>
         <p><b>Jurnalnya masih kosong nih</b></p>
         <p className="redup">Tekan ＋ Catat buat mulai. Aku temenin kok 💗</p>
       </div>
