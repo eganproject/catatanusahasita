@@ -14,8 +14,8 @@ sudo -u postgres psql -c "CREATE DATABASE catatan_usaha OWNER catatan;"
 Lalu ambil kode dan siapkan `.env`:
 
 ```bash
-git clone https://github.com/eganproject/catatan-usaha.git
-cd catatan-usaha
+git clone https://github.com/eganproject/catatanusahasita.git
+cd catatanusahasita
 cp .env.example .env
 nano .env    # isi DATABASE_URL dan SESI_RAHASIA (buat dengan: openssl rand -base64 48)
 ```
