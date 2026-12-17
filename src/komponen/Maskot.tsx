@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { NAMA_MASKOT } from "@/lib/maskot";
+import { NAMA_SAYANG } from "@/lib/maskot";
 
 export type Suasana = "senang" | "girang" | "sedih";
 
@@ -78,7 +78,8 @@ export function GambarMaskot({ suasana = "senang", ukuran = 96 }: { suasana?: Su
 }
 
 const CELOTEH = [
-  `Aku ${NAMA_MASKOT}, celengan paling imut se-Indonesia 🐷`,
+  `Hai ${NAMA_SAYANG}! Aku celengan paling imut se-Indonesia 🐷`,
+  `${NAMA_SAYANG} semangat ya, aku selalu dukung kamu 💗`,
   "Catat dulu, rebahan kemudian 😌",
   "Semangatmu bikin perutku penuh koin 🪙",
   "Jangan lupa minum air putih ya 💧",
@@ -125,7 +126,7 @@ export function Maskot({ ukuran = 96, sapaan, samping = false, bergulir, jeda = 
   return (
     <div className={samping ? "maskot samping" : "maskot"}>
       {teks ? <p className="gelembung" aria-live={ke >= 0 ? "polite" : "off"} key={`t${ke}-${gulir}`}>{teks}</p> : null}
-      <button type="button" className="maskot-tombol" onClick={colek} aria-label={`Colek ${NAMA_MASKOT}`}>
+      <button type="button" className="maskot-tombol" onClick={colek} aria-label="Colek si celengan">
         <span key={goyang} className={goyang ? "loncat" : "napas"}>
           <GambarMaskot suasana={goyang ? "girang" : "senang"} ukuran={ukuran} />
         </span>
