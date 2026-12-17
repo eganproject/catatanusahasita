@@ -2,13 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { GambarMaskot, type Suasana } from "./Maskot";
-import { NAMA_MASKOT } from "@/lib/maskot";
+import { NAMA_SAYANG } from "@/lib/maskot";
 
 type Gaya = { judul: string; sub: string; taburan: string[]; suasana: Suasana; arah: "jatuh" | "naik" };
 
 /** Reaksi maskot setelah menyimpan, sesuai jenis catatannya. */
 const GAYA: Record<string, Gaya> = {
-  masuk: { judul: "Yeay, uang masuk! 💰", sub: "Hujan duit~ pegang dompetnya erat-erat!", taburan: ["💰", "💸", "🪙", "💗", "✨"], suasana: "girang", arah: "jatuh" },
+  masuk: { judul: `Yeay ${NAMA_SAYANG}, uang masuk! 💰`, sub: "Hujan duit~ pegang dompetnya erat-erat!", taburan: ["💰", "💸", "🪙", "💗", "✨"], suasana: "girang", arah: "jatuh" },
   keluar: { judul: "Uang keluar dicatat ✍️", sub: "Keluar demi cuan, aku izinin 😌", taburan: ["💸", "💗", "✨"], suasana: "senang", arah: "jatuh" },
   pindah: { judul: "Pindah kantong, aman! 🔁", sub: "Uangnya cuma pindah rumah kok 🏠", taburan: ["🏦", "💗", "✨"], suasana: "senang", arah: "naik" },
   terhapus: { judul: "Dadah, catatan 👋", sub: "Sudah dihapus. Jangan sedih, aku masih di sini 🥲", taburan: ["💧", "🤍"], suasana: "sedih", arah: "jatuh" },
