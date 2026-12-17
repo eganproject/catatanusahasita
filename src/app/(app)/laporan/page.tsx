@@ -26,7 +26,7 @@ export default async function Laporan({ searchParams }: { searchParams: Promise<
 
   return (
     <>
-      <h1>📊 Laporan</h1>
+      <h1>📈 Laporan cuan</h1>
       <div className="tidak-dicetak">
         {PILIHAN.map((x) => (
           <Link key={x.kode} href={`/laporan?rentang=${x.kode}`} className={`chip ${r.kode === x.kode ? "aktif" : ""}`}>{x.label}</Link>
@@ -38,7 +38,7 @@ export default async function Laporan({ searchParams }: { searchParams: Promise<
               <label className="isian">Dari<input type="date" name="dari" defaultValue={r.dari} required /></label>
               <label className="isian">Sampai<input type="date" name="sampai" defaultValue={r.sampai} required /></label>
             </div>
-            <button className="tombol penuh">Tampilkan</button>
+            <button className="tombol penuh">Tampilkan 🔍</button>
           </form>
         )}
       </div>
@@ -54,7 +54,7 @@ export default async function Laporan({ searchParams }: { searchParams: Promise<
       </section>
 
       <section className="kartu">
-        <b>Penjualan</b>
+        <b>🛒 Penjualan</b>
         <table>
           <tbody>
             <tr><td>Jumlah pesanan</td><td className="kanan">{s.jumlahPesanan}</td></tr>
@@ -70,7 +70,7 @@ export default async function Laporan({ searchParams }: { searchParams: Promise<
       </section>
 
       <section className="kartu">
-        <b>Rincian per jenis</b>
+        <b>🧾 Rincian per jenis</b>
         <table>
           <thead><tr><th>Jenis</th><th className="kanan">Banyak</th><th className="kanan">Jumlah</th></tr></thead>
           <tbody>
@@ -81,13 +81,13 @@ export default async function Laporan({ searchParams }: { searchParams: Promise<
                 <td className="kanan">{j === "kirim" || j === "catatan" ? "–" : rupiah(v.total)}</td>
               </tr>
             ))}
-            {!Object.keys(s.perJenis).length ? <tr><td colSpan={3} className="redup">Belum ada catatan di rentang ini.</td></tr> : null}
+            {!Object.keys(s.perJenis).length ? <tr><td colSpan={3} className="redup">Belum ada catatan di rentang ini. Santai dulu 🍵</td></tr> : null}
           </tbody>
         </table>
       </section>
 
       <section className="kartu">
-        <b>Resi dikirim ({lap.resi.length})</b>
+        <b>📦 Resi dikirim ({lap.resi.length})</b>
         <div className="gulir">
           <table>
             <thead><tr><th>Tanggal</th><th>Kurir</th><th>Resi</th><th>Pesanan</th></tr></thead>
@@ -100,7 +100,7 @@ export default async function Laporan({ searchParams }: { searchParams: Promise<
                   <td>{e.pesanan ? `${e.pesanan.keterangan || "Pesanan"} (${rupiah(e.pesanan.jumlah)})` : "–"}</td>
                 </tr>
               ))}
-              {!lap.resi.length ? <tr><td colSpan={4} className="redup">Belum ada resi.</td></tr> : null}
+              {!lap.resi.length ? <tr><td colSpan={4} className="redup">Belum ada resi. Paketnya masih bobo 😴</td></tr> : null}
             </tbody>
           </table>
         </div>

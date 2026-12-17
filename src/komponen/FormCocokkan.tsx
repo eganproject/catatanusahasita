@@ -19,7 +19,7 @@ export function FormCocokkan({ dompet, tanggal }: { dompet: { id: number; nama: 
           <InputUang name={`saldo_${d.id}`} besar={false} placeholder="Saldo sebenarnya" />
         </label>
       ))}
-      <button className="tombol utama penuh" disabled={sedang}>{sedang ? "Menyimpan…" : "Cocokkan"}</button>
+      <button className="tombol utama penuh" disabled={sedang}>{sedang ? "Menyimpan… 💭" : "Cocokkan ⚖️"}</button>
     </form>
   );
 }

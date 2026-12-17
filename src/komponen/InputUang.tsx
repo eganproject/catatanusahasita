@@ -11,7 +11,7 @@ export function InputUang({ name, awal, placeholder, besar = true }: { name: str
   const [nilai, setNilai] = useState(awal ? format(String(awal)) : "");
   return (
     <div style={{ position: "relative" }}>
-      <span style={{ position: "absolute", left: 12, top: 19, color: "#6b6f76", fontWeight: 700 }}>Rp</span>
+      <span className="awalan-rp" aria-hidden>Rp</span>
       <input
         type="text"
         inputMode="numeric"
@@ -21,7 +21,7 @@ export function InputUang({ name, awal, placeholder, besar = true }: { name: str
         placeholder={placeholder ?? "0"}
         onChange={(e) => setNilai(format(e.target.value))}
         className={besar ? "uang-input" : undefined}
-        style={{ paddingLeft: 44 }}
+        style={{ paddingLeft: 46 }}
       />
     </div>
   );

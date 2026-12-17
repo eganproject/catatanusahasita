@@ -132,7 +132,7 @@ export function FormEntri({ jenis, awal, dompet, pesanan }: { jenis: JenisEntri;
 
       <label className="isian">Tanggal<input type="date" name="tanggal" defaultValue={awal.tanggal} required /></label>
 
-      <button className="tombol utama penuh" disabled={sedang}>{sedang ? "Menyimpan…" : `Simpan ${JENIS[jenis].label.toLowerCase()}`}</button>
+      <button className="tombol utama penuh" disabled={sedang}>{sedang ? "Menyimpan… 💭" : `Simpan ${JENIS[jenis].label.toLowerCase()} 💗`}</button>
     </form>
   );
 }

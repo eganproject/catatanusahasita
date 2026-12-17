@@ -21,7 +21,7 @@ export default async function UbahEntri({ params }: { params: Promise<{ id: stri
   if (jenis === "penyesuaian") {
     return (
       <>
-        <Link href="/" className="redup">‹ Beranda</Link>
+        <Link href="/" className="redup tautan">‹ Beranda</Link>
         <h1>{JENIS[jenis].ikon} {JENIS[jenis].label}</h1>
         <div className="kartu">
           <p className="angka besar">{rupiah(e.jumlah)}</p>
@@ -43,7 +43,7 @@ export default async function UbahEntri({ params }: { params: Promise<{ id: stri
 
   return (
     <>
-      <Link href="/" className="redup">‹ Beranda</Link>
+      <Link href="/" className="redup tautan">‹ Beranda</Link>
       <h1>{JENIS[jenis].ikon} Ubah {JENIS[jenis].label.toLowerCase()}</h1>
       {jenis === "penjualan" ? (
         <p><Link className="tombol penuh" href={`/catat?jenis=kirim&pesanan=${e.id}`}>📦 Catat resi untuk pesanan ini</Link></p>

@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { wajibMasuk } from "@/lib/sesi";
 import { ambilDb } from "@/lib/db";
 import { pastikanDompetBawaan } from "@/lib/layanan";
+import { NavBawah } from "@/komponen/NavBawah";
 
 export const dynamic = "force-dynamic";
 
@@ -12,11 +12,7 @@ export default async function LayoutAplikasi({ children }: { children: React.Rea
   return (
     <>
       <main className="wadah">{children}</main>
-      <nav className="nav-bawah" aria-label="Menu utama">
-        <Link href="/"><span aria-hidden>🏠</span>Beranda</Link>
-        <Link href="/catat" className="catat"><span aria-hidden>＋</span>Catat</Link>
-        <Link href="/laporan"><span aria-hidden>📊</span>Laporan</Link>
-      </nav>
+      <NavBawah />
     </>
   );
 }

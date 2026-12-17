@@ -4,6 +4,7 @@ import { ringkasPerHari } from "@/lib/hitung";
 import { rupiah } from "@/lib/uang";
 import { formatTanggal } from "@/lib/tanggal";
 import type { EntriLengkap } from "@/lib/layanan";
+import { GambarBasreng } from "./Maskot";
 
 type NamaDompet = Map<number, string>;
 
@@ -51,7 +52,15 @@ function Keterangan({ e }: { e: EntriLengkap }) {
 }
 
 export function DaftarJurnal({ daftar, dompet }: { daftar: EntriLengkap[]; dompet: NamaDompet }) {
-  if (!daftar.length) return <p className="redup">Belum ada catatan. Tekan tombol + Catat untuk mulai.</p>;
+  if (!daftar.length) {
+    return (
+      <div className="kartu kosong">
+        <div className="maskot-tengah"><GambarBasreng ukuran={72} /></div>
+        <p><b>Jurnalnya masih kosong nih</b></p>
+        <p className="redup">Tekan ＋ Catat buat mulai. Aku temenin kok 💗</p>
+      </div>
+    );
+  }
   return (
     <>
       {ringkasPerHari(daftar).map(({ tanggal, isi, ringkasan }) => (
