@@ -1,0 +1,30 @@
+# Jalankan:  docker compose up -d --build
+# Pakai PostgreSQL yang sudah ada di VPS: isi DATABASE_URL di .env.
+# Belum punya PostgreSQL? Jalankan dengan database bawaan:
+#   docker compose --profile dengan-db up -d --build
+# dan isi DATABASE_URL=postgres://catatan:SANDI_DB@db:5432/catatan_usaha di .env
+services:
+  app:
+    build: .
+    env_file: .env
+    environment:
+      NODE_ENV: production
+    ports:
+      - "127.0.0.1:3000:3000" # hanya bisa diakses dari VPS sendiri; Nginx yang membukanya ke internet
+    restart: unless-stopped
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # supaya bisa ke PostgreSQL di VPS: pakai host.docker.internal sebagai host
+
+  db:
+    image: postgres:16-alpine
+    profiles: ["dengan-db"]
+    environment:
+      POSTGRES_USER: catatan
+      POSTGRES_PASSWORD: ${SANDI_DB:?isi SANDI_DB di .env}
+      POSTGRES_DB: catatan_usaha
+    volumes:
+      - data-db:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  data-db:
