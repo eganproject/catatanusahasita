@@ -1,6 +1,6 @@
 /**
  * Uji asap lewat HTTP terhadap aplikasi yang sedang jalan (tanpa browser, tanpa JavaScript):
- * masuk → catat pesanan → catat resi → dana TikTok → tarik dana → pengeluaran → laporan & unduh CSV.
+ * masuk → samakan saldo → uang masuk → pindah uang → uang keluar (bahan & prive) → simpan dobel → laporan & unduh CSV.
  * Pakai database kosong / akun uji, karena data benar-benar disimpan.
  *
  * Contoh: ALAMAT=http://127.0.0.1:3000 EMAIL=demo@contoh.test SANDI=... node tests/asap/uji-asap.mjs
@@ -52,30 +52,51 @@ pastikan(r.status === 303 && kue.includes("sesi="), "berhasil masuk");
 
 const html = async (p) => (await (await minta(p)).text()).replace(/<!-- -->/g, "");
 const dompet = (h, nama) => new RegExp(`name="dompetId"[^>]*value="(\\d+)"[^>]*/?>\\s*(?:<!-- -->)?\\s*${nama}`).exec(h)?.[1];
-const formPengeluaran = await html("/catat?jenis=pengeluaran");
-const idTunai = dompet(formPengeluaran, "Tunai");
-const idRek = dompet(formPengeluaran, "Rekening");
-pastikan(idTunai && idRek, "pilihan dompet tampil");
+const radio = (h, nama, label) => new RegExp(`name="${nama}"[^>]*value="(\\d+)"[^>]*/?>\\s*(?:<!-- -->)?\\s*${label}`).exec(h)?.[1];
+const formKeluar = await html("/catat?jenis=keluar");
+const formMasuk = await html("/catat?jenis=masuk");
+const idTunai = radio(formKeluar, "dompetId", "Tunai");
+const idRek = radio(formKeluar, "dompetId", "Rekening");
+const idTt = radio(formKeluar, "dompetId", "Saldo TikTok");
+const katBahan = radio(formKeluar, "kategoriId", "Bahan baku");
+const katPrive = radio(formKeluar, "kategoriId", "Prive");
+const katJualan = radio(formMasuk, "kategoriId", "Hasil jualan");
+pastikan(idTunai && idRek && idTt && katBahan && katPrive && katJualan, "pilihan dompet dan kategori tampil");
+const catatPage = await html("/catat");
+pastikan(!/pesanan masuk|kirim resi/i.test(catatPage) && catatPage.includes("Pindah uang"), "layar Catat hanya tiga pilihan");
 
 const simpan = async (jenis, isian) => {
   const res = await kirimForm(`/catat?jenis=${jenis}`, { tanggal, ...isian });
   pastikan(res.status === 303 && (res.headers.get("location") ?? "").includes(`tersimpan=${jenis}`), `catat ${jenis}`);
 };
-await simpan("penjualan", { jumlah: "30.000", bungkus: "2", dompetId: "", keterangan: "Uji asap pesanan" });
-const beranda1 = await html("/");
-pastikan(beranda1.includes("pesanan belum dikirim"), "pesanan muncul di daftar belum dikirim");
-const idPesanan = /\/catat\?jenis=kirim&amp;pesanan=(\d+)/.exec(beranda1)?.[1];
-await simpan("kirim", { pesananId: idPesanan, kurir: "J&T", resi: "UJIASAP001" });
-await simpan("dana_tiktok", { jumlah: "27.000" });
-await simpan("tarik_dana", { jumlah: "27.000", biaya: "1.000", dompetTujuanId: idRek });
-await simpan("pengeluaran", { jumlah: "5.000", dompetId: idTunai, keterangan: "Plastik" });
+await simpan("masuk", { jumlah: "27.000", dompetId: idTt, kategoriId: katJualan, keterangan: "Uji asap dana TikTok" });
+await simpan("pindah", { jumlah: "27.000", biaya: "1.000", dompetId: idTt, dompetTujuanId: idRek });
+await simpan("keluar", { jumlah: "5.000", dompetId: idRek, kategoriId: katBahan, keterangan: "Uji asap bahan" });
+await simpan("keluar", { jumlah: "3.000", dompetId: idRek, kategoriId: katPrive, keterangan: "Uji asap prive" });
+
+// Form yang sama dikirim dua kali (kunci sama) → hanya satu catatan
+const formDobel = await html("/catat?jenis=keluar");
+const kunci = /name="kunci" value="([^"]+)"/.exec(formDobel)?.[1];
+pastikan(kunci, "form punya kunci sekali-pakai");
+for (let i = 0; i < 2; i++) {
+  const fd = new FormData();
+  for (const m of formDobel.matchAll(/<input[^>]*type="hidden"[^>]*>/g)) {
+    const nama = /name="([^"]*)"/.exec(m[0])?.[1];
+    if (nama) fd.append(nama, dekode(/value="([^"]*)"/.exec(m[0])?.[1] ?? ""));
+  }
+  for (const [k, v] of Object.entries({ tanggal, jumlah: "1.111", dompetId: idRek, kategoriId: katBahan, keterangan: "Uji asap dobel" })) fd.set(k, v);
+  await minta("/catat?jenis=keluar", { method: "POST", body: fd });
+}
 
 const beranda = await html("/");
-pastikan(beranda.includes("Dikirim · J&amp;T UJIASAP001"), "pesanan tersambung dengan resinya di jurnal");
+pastikan((beranda.match(/>Uji asap dobel</g) ?? []).length === 1, "simpan dobel hanya tercatat sekali");
+pastikan(beranda.includes("Uang pribadi, tidak dihitung laba"), "prive ditandai di jurnal");
 const lap = await html("/laporan?rentang=hari");
-pastikan(lap.includes("UJIASAP001"), "resi tampil di laporan");
+pastikan(lap.includes("Uang keluar per kategori") && lap.includes("Prive"), "laporan per kategori tampil");
 const csv = await (await minta("/laporan/unduh?rentang=hari")).text();
-pastikan(csv.includes("Laba kasar;") && csv.includes("UJIASAP001"), "unduh CSV berisi ringkasan dan resi");
+pastikan(csv.includes("Laba;") && csv.includes("Uji asap bahan"), "unduh CSV berisi ringkasan dan catatan");
+const atur = await html("/pengaturan");
+pastikan(atur.includes("Atur kategori") && atur.includes("Tambah kategori"), "halaman atur kategori tampil");
 const keluarTanpaMasuk = await fetch(ALAMAT + "/laporan/unduh", { redirect: "manual" });
 pastikan(keluarTanpaMasuk.status === 401, "unduh laporan tanpa masuk ditolak");
 console.log("Semua uji asap lulus.");

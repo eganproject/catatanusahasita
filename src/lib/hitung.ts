@@ -1,6 +1,6 @@
 import type { JenisEntri } from "./jenis";
 
-/** Bagian entri yang dipakai untuk menghitung uang. */
+/** Bagian entri yang dipakai untuk menghitung uang. `sifat` diambil dari kategorinya (usaha, modal, prive). */
 export type EntriUang = {
   id: number;
   jenis: string;
@@ -9,6 +9,8 @@ export type EntriUang = {
   bungkus?: number | null;
   dompetId: number | null;
   dompetTujuanId: number | null;
+  kategoriId?: number | null;
+  sifat?: string | null;
 };
 
 export type Gerak = { dompetId: number; ubah: number };
@@ -19,23 +21,19 @@ export type Gerak = { dompetId: number; ubah: number };
  */
 export function gerakDompet(e: EntriUang): Gerak[] {
   switch (e.jenis as JenisEntri) {
-    case "penjualan":
-      // Dibayar langsung (tunai/transfer) → uang masuk. Lewat TikTok → belum ada uang, nanti lewat "Dana TikTok masuk".
+    case "masuk":
+    case "penyesuaian":
       return e.dompetId ? [{ dompetId: e.dompetId, ubah: e.jumlah }] : [];
-    case "dana_tiktok":
-      return e.dompetId ? [{ dompetId: e.dompetId, ubah: e.jumlah }] : [];
-    case "pengeluaran":
-    case "belanja_bahan":
+    case "keluar":
       return e.dompetId ? [{ dompetId: e.dompetId, ubah: -e.jumlah }] : [];
-    case "tarik_dana": {
+    case "pindah": {
       const g: Gerak[] = [];
       if (e.dompetId) g.push({ dompetId: e.dompetId, ubah: -e.jumlah });
       if (e.dompetTujuanId) g.push({ dompetId: e.dompetTujuanId, ubah: e.jumlah - e.biaya });
       return g;
     }
-    case "penyesuaian":
-      return e.dompetId ? [{ dompetId: e.dompetId, ubah: e.jumlah }] : [];
     default:
+      // Arsip catatan lama: tidak ada uang
       return [];
   }
 }
@@ -47,64 +45,61 @@ export function hitungSaldo(daftar: EntriUang[]): Map<number, number> {
 }
 
 export type Ringkasan = {
+  /** Uang masuk usaha (hasil jualan dan kategori usaha lain). */
   uangMasuk: number;
+  /** Uang keluar usaha + biaya pindah uang. */
   uangKeluar: number;
+  /** Laba usaha = uang masuk − uang keluar. Modal dan prive tidak ikut. */
   labaKasar: number;
+  modal: number;
+  prive: number;
   penyesuaian: number;
-  pindahSaldo: number;
-  biayaTarik: number;
-  omzetPesanan: number;
-  omzetLewatTiktok: number;
-  jumlahPesanan: number;
-  jumlahBungkus: number;
-  danaTiktokMasuk: number;
-  jumlahResi: number;
-  perJenis: Record<string, { banyak: number; total: number }>;
+  pindahUang: number;
+  biayaPindah: number;
+  barangTerjual: number;
+  /** Per kategori (id kategori → banyak & total). */
+  perKategori: Record<number, { banyak: number; total: number }>;
 };
 
 /**
  * Ringkasan uang dari sekumpulan entri.
- * - Uang masuk  = pesanan yang dibayar langsung + dana TikTok yang cair.
- * - Uang keluar = pengeluaran + belanja bahan + biaya tarik dana.
- * - Tarik dana hanya memindah uang (bukan pemasukan), dan penyesuaian saldo tidak dihitung ke laba.
- * - Omzet pesanan dihitung terpisah sebagai info penjualan, supaya pesanan TikTok tidak terhitung dua kali.
+ * - Uang masuk  = uang masuk berkategori usaha (misalnya Hasil jualan).
+ * - Uang keluar = uang keluar berkategori usaha + biaya pindah uang.
+ * - Laba        = uang masuk − uang keluar.
+ * - Tambah modal dan Prive dicatat terpisah: mengubah saldo, tapi tidak mengubah laba.
+ * - Pindah uang hanya memindah saldo, dan penyesuaian tidak dihitung ke laba.
+ * Selalu berlaku: perubahan total saldo = laba + modal − prive + penyesuaian.
  */
 export function ringkas(daftar: EntriUang[]): Ringkasan {
   const r: Ringkasan = {
-    uangMasuk: 0, uangKeluar: 0, labaKasar: 0, penyesuaian: 0, pindahSaldo: 0, biayaTarik: 0,
-    omzetPesanan: 0, omzetLewatTiktok: 0, jumlahPesanan: 0, jumlahBungkus: 0, danaTiktokMasuk: 0, jumlahResi: 0,
-    perJenis: {},
+    uangMasuk: 0, uangKeluar: 0, labaKasar: 0, modal: 0, prive: 0, penyesuaian: 0,
+    pindahUang: 0, biayaPindah: 0, barangTerjual: 0, perKategori: {},
   };
   for (const e of daftar) {
-    const pj = (r.perJenis[e.jenis] ??= { banyak: 0, total: 0 });
-    pj.banyak += 1;
-    pj.total += e.jumlah;
+    if (e.kategoriId != null && (e.jenis === "masuk" || e.jenis === "keluar")) {
+      const pk = (r.perKategori[e.kategoriId] ??= { banyak: 0, total: 0 });
+      pk.banyak += 1;
+      pk.total += e.jumlah;
+    }
     switch (e.jenis as JenisEntri) {
-      case "penjualan":
-        r.omzetPesanan += e.jumlah;
-        r.jumlahPesanan += 1;
-        r.jumlahBungkus += e.bungkus ?? 0;
-        if (e.dompetId) r.uangMasuk += e.jumlah;
-        else r.omzetLewatTiktok += e.jumlah;
+      case "masuk":
+        if (e.sifat === "modal") r.modal += e.jumlah;
+        else {
+          r.uangMasuk += e.jumlah;
+          r.barangTerjual += e.bungkus ?? 0;
+        }
         break;
-      case "dana_tiktok":
-        r.uangMasuk += e.jumlah;
-        r.danaTiktokMasuk += e.jumlah;
+      case "keluar":
+        if (e.sifat === "prive") r.prive += e.jumlah;
+        else r.uangKeluar += e.jumlah;
         break;
-      case "pengeluaran":
-      case "belanja_bahan":
-        r.uangKeluar += e.jumlah;
-        break;
-      case "tarik_dana":
-        r.pindahSaldo += e.jumlah;
-        r.biayaTarik += e.biaya;
+      case "pindah":
+        r.pindahUang += e.jumlah;
+        r.biayaPindah += e.biaya;
         r.uangKeluar += e.biaya;
         break;
       case "penyesuaian":
         r.penyesuaian += e.jumlah;
-        break;
-      case "kirim":
-        r.jumlahResi += 1;
         break;
     }
   }
@@ -112,7 +107,7 @@ export function ringkas(daftar: EntriUang[]): Ringkasan {
   return r;
 }
 
-/** Hari demi hari: masuk, keluar, laba kasar. */
+/** Hari demi hari: masuk, keluar, laba. */
 export function ringkasPerHari<T extends EntriUang & { tanggal: string }>(daftar: T[]) {
   const per = new Map<string, T[]>();
   for (const e of daftar) (per.get(e.tanggal) ?? per.set(e.tanggal, []).get(e.tanggal)!).push(e);

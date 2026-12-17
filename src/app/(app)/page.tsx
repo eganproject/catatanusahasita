@@ -2,7 +2,7 @@ import Link from "next/link";
 import { keluar } from "../aksi";
 import { ambilDb } from "@/lib/db";
 import { wajibMasuk } from "@/lib/sesi";
-import { jurnalBulan, laporan, pesananBelumKirim, saldoDompet } from "@/lib/layanan";
+import { jurnalBulan, laporan, saldoDompet } from "@/lib/layanan";
 import { rupiah } from "@/lib/uang";
 import { formatBulan, formatTanggal, geserBulan, hariIni, hitungRentang } from "@/lib/tanggal";
 import { JENIS, adalahJenis } from "@/lib/jenis";
@@ -19,10 +19,9 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
   const bulan = sp.bulan && /^\d{4}-(0[1-9]|1[0-2])$/.test(sp.bulan) ? sp.bulan : hari.slice(0, 7);
   const bulanIni = hitungRentang("bulan");
 
-  const [saldo, jurnal, belumKirim, lapHari, lapBulan] = await Promise.all([
+  const [saldo, jurnal, lapHari, lapBulan] = await Promise.all([
     saldoDompet(db, p.id),
     jurnalBulan(db, p.id, bulan),
-    pesananBelumKirim(db, p.id),
     laporan(db, p.id, hari, hari),
     laporan(db, p.id, bulanIni.dari, bulanIni.sampai),
   ]);
@@ -47,10 +46,18 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
       {tersimpan ? <p className="sukses" role="status">💗 {tersimpan} tersimpan.</p> : null}
       {sp.terhapus ? <p className="sukses" role="status">✓ Catatan dihapus.</p> : null}
 
+      {saldo.daftar.every((d) => d.saldo === 0) && !jurnal.length ? (
+        <section className="kartu peringatan">
+          <b>👋 Baru mulai? Isi saldo awal dulu</b>
+          <div className="redup">Ketik uang yang sekarang ada di tunai, rekening, dan saldo TikTok, supaya hitungannya pas dari awal.</div>
+          <p style={{ marginBottom: 0 }}><Link className="tombol kecil" href="/cocokkan">Isi saldo awal</Link></p>
+        </section>
+      ) : null}
+
       <section className="kartu">
         <div className="baris">
           <span className="redup"><b>💰 Total uang sekarang</b></span>
-          <Link href="/cocokkan" className="redup tautan">⚖️ Cocokkan</Link>
+          <Link href="/cocokkan" className="redup tautan">⚖️ Samakan saldo</Link>
         </div>
         <div className="angka besar">{rupiah(saldo.total)}</div>
         <div className="grid3" style={{ marginTop: 10 }}>
@@ -68,26 +75,13 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
         <div className="grid3" style={{ marginTop: 6 }}>
           <div className="kotak-kecil"><div className="label">Masuk</div><div className="angka masuk">{rupiah(lapHari.ringkasan.uangMasuk)}</div></div>
           <div className="kotak-kecil"><div className="label">Keluar</div><div className="angka keluar">{rupiah(lapHari.ringkasan.uangKeluar)}</div></div>
-          <div className="kotak-kecil"><div className="label">Laba kasar</div><div className="angka">{rupiah(lapHari.ringkasan.labaKasar)}</div></div>
+          <div className="kotak-kecil"><div className="label">Laba</div><div className="angka">{rupiah(lapHari.ringkasan.labaKasar)}</div></div>
         </div>
         <p style={{ margin: "10px 0 0", fontWeight: 700 }}>{komentarHariIni(lapHari.ringkasan)}</p>
         <div className="redup" style={{ marginTop: 4 }}>
-          Bulan ini: laba kasar <b>{rupiah(lapBulan.ringkasan.labaKasar)}</b> · {lapBulan.ringkasan.jumlahPesanan} pesanan
+          Bulan ini: laba <b>{rupiah(lapBulan.ringkasan.labaKasar)}</b>{lapBulan.ringkasan.prive ? <> · prive <b>{rupiah(lapBulan.ringkasan.prive)}</b></> : null}
         </div>
       </section>
-
-      {belumKirim.length ? (
-        <section className="kartu peringatan">
-          <b>📦 {belumKirim.length} pesanan belum dikirim</b>
-          <div className="redup">Paketnya udah nungguin kamu nih 🥺</div>
-          {belumKirim.slice(0, 5).map((ps) => (
-            <div key={ps.id} className="baris" style={{ marginTop: 8 }}>
-              <span>{ps.keterangan || "Pesanan"} <span className="redup">· {formatTanggal(ps.tanggal)}</span></span>
-              <Link className="tombol kecil" href={`/catat?jenis=kirim&pesanan=${ps.id}`}>Catat resi</Link>
-            </div>
-          ))}
-        </section>
-      ) : null}
 
       <Link href="/catat" className="tombol utama penuh besar-catat">＋ Catat sesuatu 💗</Link>
 
