@@ -1,7 +1,8 @@
 import { redirect } from "next/navigation";
 import { penggunaSekarang } from "@/lib/sesi";
 import { FormMasuk } from "@/komponen/FormMasuk";
-import { Maskot, NAMA_MASKOT } from "@/komponen/Maskot";
+import { Maskot } from "@/komponen/Maskot";
+import { NAMA_MASKOT } from "@/lib/maskot";
 
 export const dynamic = "force-dynamic";
 
