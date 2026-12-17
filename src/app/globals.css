@@ -1,4 +1,4 @@
-/* Tema "penuh lope": pink pastel, kartu seperti stiker, maskot si Celi (celengan). */
+/* Tema "penuh lope": pink pastel, kartu seperti stiker, maskot celengan. */
 :root {
   --latar: #fff4f7;
   --kartu: #ffffff;
@@ -90,7 +90,7 @@ h2 { font-size: 1.2rem; margin: 22px 0 10px; }
 }
 .gelembung::after { content: ""; position: absolute; right: 34px; bottom: -9px; width: 14px; height: 14px; background: #fff; border-right: 2px solid var(--garis-tebal); border-bottom: 2px solid var(--garis-tebal); transform: rotate(45deg); }
 .maskot.samping { flex-direction: row; align-items: flex-end; justify-content: flex-end; gap: 4px; }
-.maskot.samping .gelembung { position: relative; bottom: auto; right: auto; flex: 1; width: auto; max-width: none; margin: 0 4px 28px 0; font-size: .92rem; }
+.maskot.samping .gelembung { min-height: 4.4em; display: flex; align-items: center; position: relative; bottom: auto; right: auto; flex: 1; width: auto; max-width: none; margin: 0 4px 28px 0; font-size: .92rem; }
 .maskot.samping .gelembung::after { right: -9px; bottom: 16px; border-bottom: 0; border-top: 2px solid var(--garis-tebal); }
 .hati-terbang { position: absolute; left: 50%; top: 10px; font-size: 1.4rem; pointer-events: none; animation: hati-naik 1s ease-out forwards; }
 .maskot-tengah { display: flex; justify-content: center; margin: 8px 0 4px; }

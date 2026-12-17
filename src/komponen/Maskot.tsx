@@ -1,11 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+
+/** Nama maskot. Ganti di sini saja kalau mau nama lain. */
+export const NAMA_MASKOT = "Nesita";
 
 export type Suasana = "senang" | "girang" | "sedih";
 
-/** Gambar si Celi: celengan babi imut berpita. Murni SVG, tanpa file gambar. */
-export function GambarCeli({ suasana = "senang", ukuran = 96 }: { suasana?: Suasana; ukuran?: number }) {
+/** Gambar maskot: celengan babi imut berpita. Murni SVG, tanpa file gambar. */
+export function GambarMaskot({ suasana = "senang", ukuran = 96 }: { suasana?: Suasana; ukuran?: number }) {
   return (
     <svg viewBox="0 0 120 120" width={ukuran} height={ukuran} aria-hidden focusable="false" className="celi-svg">
       {/* bayangan */}
@@ -77,7 +80,7 @@ export function GambarCeli({ suasana = "senang", ukuran = 96 }: { suasana?: Suas
 }
 
 const CELOTEH = [
-  "Aku Celi, celengan paling imut se-Indonesia 🐷",
+  `Aku ${NAMA_MASKOT}, celengan paling imut se-Indonesia 🐷`,
   "Catat dulu, rebahan kemudian 😌",
   "Semangatmu bikin perutku penuh koin 🪙",
   "Jangan lupa minum air putih ya 💧",
@@ -91,11 +94,25 @@ const CELOTEH = [
   "Cuan kecil juga cuan. Aku bangga sama kamu 🥹",
 ]
 
-/** Si Celi yang bisa diajak main: tekan untuk dengar celotehnya. */
-export function Maskot({ ukuran = 96, sapaan, samping = false }: { ukuran?: number; sapaan?: string; samping?: boolean }) {
+/**
+ * Maskot yang bisa diajak main: tekan untuk dengar celotehnya.
+ * Kalau `bergulir` diisi, gelembungnya berganti sendiri tiap `jeda` milidetik.
+ */
+export function Maskot({ ukuran = 96, sapaan, samping = false, bergulir, jeda = 6000 }: { ukuran?: number; sapaan?: string; samping?: boolean; bergulir?: string[]; jeda?: number }) {
   const [ke, setKe] = useState(-1);
+  const [gulir, setGulir] = useState(0);
   const [goyang, setGoyang] = useState(0);
-  const teks = ke < 0 ? sapaan : CELOTEH[ke % CELOTEH.length];
+  const teks = ke >= 0 ? CELOTEH[ke % CELOTEH.length] : bergulir?.length ? bergulir[gulir % bergulir.length] : sapaan;
+
+  useEffect(() => {
+    if (!bergulir?.length) return;
+    // Setelah dicolek, celotehnya dibiarkan sebentar, lalu lanjut bergulir
+    const t = setInterval(() => {
+      setKe(-1);
+      setGulir((g) => g + 1);
+    }, jeda);
+    return () => clearInterval(t);
+  }, [bergulir, jeda, goyang]);
 
   function colek() {
     // Urutan acak tapi tidak mengulang celoteh yang sama dua kali berturut-turut
@@ -109,10 +126,10 @@ export function Maskot({ ukuran = 96, sapaan, samping = false }: { ukuran?: numb
 
   return (
     <div className={samping ? "maskot samping" : "maskot"}>
-      {teks ? <p className="gelembung" aria-live="polite" key={`t${ke}`}>{teks}</p> : null}
-      <button type="button" className="maskot-tombol" onClick={colek} aria-label="Colek si Celi">
+      {teks ? <p className="gelembung" aria-live={ke >= 0 ? "polite" : "off"} key={`t${ke}-${gulir}`}>{teks}</p> : null}
+      <button type="button" className="maskot-tombol" onClick={colek} aria-label={`Colek ${NAMA_MASKOT}`}>
         <span key={goyang} className={goyang ? "loncat" : "napas"}>
-          <GambarCeli suasana={goyang ? "girang" : "senang"} ukuran={ukuran} />
+          <GambarMaskot suasana={goyang ? "girang" : "senang"} ukuran={ukuran} />
         </span>
         {goyang ? <span key={`h${goyang}`} className="hati-terbang" aria-hidden>💗</span> : null}
       </button>

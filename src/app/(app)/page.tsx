@@ -9,7 +9,7 @@ import { JENIS, adalahJenis } from "@/lib/jenis";
 import { DaftarJurnal } from "@/komponen/DaftarJurnal";
 import { Maskot } from "@/komponen/Maskot";
 import { Perayaan } from "@/komponen/Perayaan";
-import { jamSekarang, kataManis, komentarHariIni, salamWaktu } from "@/lib/sapaan";
+import { jamSekarang, komentarHariIni, motivasiHariIni, salamWaktu } from "@/lib/sapaan";
 
 export default async function Beranda({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
@@ -41,7 +41,7 @@ export default async function Beranda({ searchParams }: { searchParams: Promise<
 
       <section className="kartu sapaan">
         <h1>{salam}, {p.nama} {ikon}</h1>
-        <Maskot ukuran={92} samping sapaan={kataManis(hari)} />
+        <Maskot ukuran={92} samping bergulir={motivasiHariIni(hari)} jeda={5000} />
       </section>
 
       {tersimpan ? <p className="sukses" role="status">💗 {tersimpan} tersimpan.</p> : null}

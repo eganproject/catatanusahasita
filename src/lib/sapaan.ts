@@ -12,21 +12,28 @@ export function salamWaktu(jam: number): { salam: string; ikon: string } {
   return { salam: "Selamat malam", ikon: "🌙" };
 }
 
-const KATA_MANIS = [
-  "Semangat jualan hari ini, kamu hebat! 💗",
-  "Satu catatan kecil, satu langkah jadi juragan 👑",
-  "Hati senang, catatan rapi, cuan datang 💰",
-  "Pelan-pelan aja, yang penting dicatat 😚",
-  "Kamu udah keren banget sampai sejauh ini 💕",
-  "Jangan lupa istirahat sebelum ngitung duit 🛋️",
-  "Hari ini pasti ada kabar manis 🌈",
+/** Kata motivasi yang bergulir di Beranda. */
+export const MOTIVASI = [
+  "Semangat terus! Hari ini pasti lebih baik dari kemarin 💪",
+  "Sedikit demi sedikit, asal konsisten, lama-lama jadi bukit ⛰️",
+  "Kurangi mengeluh, perbanyak melangkah 👣",
+  "Capek boleh, nyerah jangan 🔥",
+  "Konsisten itu kunci. Catat hari ini, panen nanti 🌱",
+  "Jadi 1% lebih baik setiap hari, itu sudah luar biasa ✨",
+  "Mengeluh nggak bikin laku, usaha yang bikin laku 😉",
+  "Pelan nggak apa-apa, yang penting terus jalan 🐢",
+  "Hari sepi juga bagian dari perjalanan. Tetap semangat 🌈",
+  "Syukuri yang ada, kejar yang lebih baik 🙏",
+  "Orang hebat bukan yang nggak pernah capek, tapi yang nggak berhenti 💗",
+  "Kamu lebih kuat dari yang kamu kira 💕",
 ];
 
-/** Kata manis yang berganti tiap hari (sama sepanjang hari supaya tidak bikin bingung). */
-export function kataManis(tanggal: string): string {
+/** Urutan motivasi untuk hari ini: mulai dari kalimat yang beda tiap hari. */
+export function motivasiHariIni(tanggal: string): string[] {
   let n = 0;
   for (const c of tanggal) n = (n * 31 + c.charCodeAt(0)) % 9973;
-  return KATA_MANIS[n % KATA_MANIS.length];
+  const awal = n % MOTIVASI.length;
+  return [...MOTIVASI.slice(awal), ...MOTIVASI.slice(0, awal)];
 }
 
 export function komentarHariIni(r: { uangMasuk: number; uangKeluar: number; labaKasar: number }): string {
