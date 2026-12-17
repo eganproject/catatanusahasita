@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { GambarMaskot, NAMA_MASKOT, type Suasana } from "./Maskot";
+import { GambarMaskot, type Suasana } from "./Maskot";
+import { NAMA_MASKOT } from "@/lib/maskot";
 
 type Gaya = { judul: string; sub: string; taburan: string[]; suasana: Suasana; arah: "jatuh" | "naik" };
 

@@ -1,9 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-
-/** Nama maskot. Ganti di sini saja kalau mau nama lain. */
-export const NAMA_MASKOT = "Nesita";
+import { NAMA_MASKOT } from "@/lib/maskot";
 
 export type Suasana = "senang" | "girang" | "sedih";
 
